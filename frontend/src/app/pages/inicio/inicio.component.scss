@@ -1,0 +1,876 @@
+/* =========================================
+   HUella — ESTILOS DE LA PÁGINA DE INICIO
+   Adaptación a los wireframes desktop y móvil
+   ========================================= */
+
+/* Identidad visual */
+$verde: #245C45;
+$verde-oscuro: #183D30;
+$ocre: #D6A84F;
+$marfil: #F7F6F0;
+$blanco: #FFFFFF;
+$carbon: #202923;
+$gris: #777D78;
+$linea: #DEDED8;
+
+/* Tipografías */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+
+/* =========================================
+   CONFIGURACIÓN GENERAL
+   ========================================= */
+
+:host {
+  display: block;
+  font-family: 'Inter', sans-serif;
+  color: $carbon;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.app-container {
+  min-height: 100vh;
+  background: $marfil;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+
+/* =========================================
+   CABECERA
+   ========================================= */
+
+.app-header {
+  min-height: 105px;
+  padding: 16px 3.2%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  background: $marfil;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.brand-icon {
+  width: 62px;
+  height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid $ocre;
+  border-radius: 50%;
+  color: $verde;
+  font-family: 'Manrope', sans-serif;
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.brand-name {
+  color: $verde-oscuro;
+  font-family: 'Manrope', sans-serif;
+  font-size: 36px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.brand-description {
+  margin-top: 3px;
+  font-size: 10px;
+  color: $carbon;
+}
+
+.main-nav {
+  display: flex;
+  align-items: center;
+  gap: 55px;
+  margin-left: auto;
+}
+
+.main-nav a {
+  color: $verde;
+  font-size: 18px;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.main-nav a:hover {
+  color: $ocre;
+}
+
+.profile-link {
+  width: 54px;
+  height: 54px;
+  margin-left: 35px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: $verde;
+  color: $blanco;
+  font-size: 30px;
+}
+
+.mobile-menu {
+  display: none;
+}
+
+
+/* =========================================
+   HERO Y BUSCADOR
+   ========================================= */
+
+.hero {
+  min-height: 360px;
+  margin: 4px 1.1% 0;
+  padding: 38px 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  border-radius: 30px;
+
+  /* Fondo provisional hasta incorporar la fotografía */
+  background:
+    linear-gradient(
+      110deg,
+      rgba(15, 48, 35, 0.88),
+      rgba(24, 61, 48, 0.48),
+      rgba(20, 40, 30, 0.30)
+    ),
+    linear-gradient(135deg, #315D45, #789477, #263F32);
+
+  color: $blanco;
+}
+
+.hero-content {
+  width: 100%;
+  max-width: 950px;
+}
+
+.hero h1 {
+  margin: 0 0 14px;
+  font-family: 'Manrope', sans-serif;
+  font-size: clamp(36px, 3.5vw, 52px);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.hero p {
+  margin: 0 0 26px;
+  font-size: 27px;
+}
+
+.search-box {
+  width: 100%;
+  max-width: 950px;
+  min-height: 58px;
+  margin: 0 auto;
+  padding: 5px 10px 5px 30px;
+  display: flex;
+  align-items: center;
+  border-radius: 40px;
+  background: $marfil;
+  color: $carbon;
+}
+
+.search-box input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: $carbon;
+  font-size: 23px;
+}
+
+.search-box input::placeholder {
+  color: $carbon;
+  opacity: 1;
+}
+
+.search-icon {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: $verde;
+  color: $blanco;
+  font-size: 32px;
+}
+
+
+/* =========================================
+   FILTROS RÁPIDOS
+   ========================================= */
+
+.quick-filters {
+  min-height: 125px;
+  padding: 25px 8%;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 25px;
+}
+
+.filter-link {
+  min-width: 205px;
+  min-height: 66px;
+  padding: 12px 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  border-radius: 40px;
+  background: $blanco;
+  color: $verde;
+  font-size: 20px;
+  font-weight: 600;
+  box-shadow: 0 3px 4px rgba(0, 0, 0, 0.20);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.filter-link:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 9px rgba(0, 0, 0, 0.15);
+}
+
+.filter-icon {
+  font-size: 25px;
+}
+
+
+/* =========================================
+   DISTRIBUCIÓN PRINCIPAL
+   ========================================= */
+
+.home-content {
+  margin: 0 2.2%;
+  padding-top: 26px;
+  border-top: 1px solid $linea;
+  display: grid;
+  grid-template-columns: minmax(0, 2.2fr) minmax(280px, 0.95fr);
+  gap: 6%;
+  align-items: start;
+}
+
+
+/* =========================================
+   EXPERIENCIAS DESTACADAS
+   ========================================= */
+
+.featured-section {
+  min-width: 0;
+}
+
+.section-heading {
+  margin: 0 0 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.section-heading h2 {
+  margin: 0;
+  color: $verde;
+  font-family: 'Manrope', sans-serif;
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.view-all {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: $verde;
+  font-size: 21px;
+  font-weight: 500;
+}
+
+.view-all span {
+  font-size: 36px;
+  line-height: 0.7;
+}
+
+.experience-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 30px;
+}
+
+.experience-card {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.experience-image {
+  width: 100%;
+  aspect-ratio: 1.35 / 1;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #E3E8DF;
+}
+
+.experience-image img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.image-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: $verde;
+  font-size: 45px;
+}
+
+.experience-info {
+  padding: 15px 8px;
+}
+
+.experience-info h3 {
+  margin: 0 0 12px;
+  color: $carbon;
+  font-family: 'Manrope', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.experience-description,
+.experience-location {
+  margin: 7px 0;
+  color: $carbon;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.experience-state {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 5px 12px;
+  border-radius: 20px;
+  background: #E4EDE5;
+  color: $verde;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.experience-count {
+  margin-top: 20px;
+  color: $gris;
+  font-size: 13px;
+}
+
+
+/* =========================================
+   MAPA Y DESCUBRIMIENTO
+   ========================================= */
+
+.map-section {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.map-placeholder {
+  width: 100%;
+  min-height: 350px;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid #D4E1D1;
+  border-radius: 12px;
+
+  /* Representación provisional de un mapa */
+  background-color: #DDE9D8;
+  background-image:
+    radial-gradient(ellipse at 20% 30%, #F2F1E5 0 10%, transparent 11%),
+    radial-gradient(ellipse at 75% 65%, #B8D1AE 0 14%, transparent 15%),
+    radial-gradient(ellipse at 50% 50%, #C8DEC0 0 20%, transparent 21%),
+    repeating-linear-gradient(
+      35deg,
+      transparent 0 25px,
+      rgba(255, 255, 255, 0.45) 26px 29px
+    );
+}
+
+.map-placeholder-content {
+  padding: 25px;
+  text-align: center;
+  color: $verde;
+  background: rgba(255, 255, 255, 0.75);
+  border-radius: 15px;
+}
+
+.map-placeholder-icon {
+  font-size: 38px;
+}
+
+.map-placeholder-content p {
+  margin: 8px 0;
+  font-weight: 700;
+}
+
+.map-placeholder-content span:last-child {
+  font-size: 13px;
+}
+
+.nearby-message {
+  text-align: center;
+}
+
+.nearby-message h2 {
+  margin: 0 0 14px;
+  color: $verde;
+  font-family: 'Manrope', sans-serif;
+  font-size: 23px;
+  line-height: 1.4;
+}
+
+.nearby-message a {
+  color: $carbon;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+
+/* =========================================
+   ESTADOS Y CONEXIÓN
+   ========================================= */
+
+.empty-state {
+  padding: 35px 20px;
+  text-align: center;
+  border-radius: 14px;
+  background: #EFEEE7;
+}
+
+.empty-state h3 {
+  color: $verde;
+  font-family: 'Manrope', sans-serif;
+}
+
+.empty-state p {
+  color: $gris;
+  line-height: 1.6;
+}
+
+.error-message {
+  margin: 20px 0;
+  padding: 15px;
+  border-radius: 8px;
+  background: #FCE9E6;
+  color: #9D3028;
+}
+
+.connection-status {
+  margin: 25px 3%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: $gris;
+  font-size: 12px;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: $verde;
+}
+
+
+/* =========================================
+   NAVEGACIÓN INFERIOR MÓVIL
+   ========================================= */
+
+.mobile-bottom-nav {
+  display: none;
+}
+
+
+/* =========================================
+   TABLETS
+   ========================================= */
+
+@media (max-width: 1050px) {
+
+  .main-nav {
+    gap: 25px;
+  }
+
+  .main-nav a {
+    font-size: 18px;
+  }
+
+  .home-content {
+    grid-template-columns: minmax(0, 1.7fr) minmax(230px, 0.9fr);
+    gap: 4%;
+  }
+
+  .experience-list {
+    gap: 18px;
+  }
+
+  .experience-info h3 {
+    font-size: 18px;
+  }
+
+  .filter-link {
+    min-width: 160px;
+  }
+}
+
+
+/* =========================================
+   MÓVIL
+   ========================================= */
+
+@media (max-width: 700px) {
+
+  .app-container {
+    padding-bottom: 90px;
+  }
+
+  /* Cabecera compacta */
+
+  .app-header {
+    min-height: 85px;
+    padding: 12px 18px;
+  }
+
+  .brand {
+    gap: 8px;
+  }
+
+  .brand-icon {
+    width: 43px;
+    height: 43px;
+    font-size: 22px;
+  }
+
+  .brand-name {
+    font-size: 23px;
+  }
+
+  .brand-description {
+    font-size: 8px;
+  }
+
+  .main-nav,
+  .profile-link {
+    display: none;
+  }
+
+  .mobile-menu {
+    width: 28px;
+    height: 25px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 3px 0;
+  }
+
+  .mobile-menu span {
+    width: 100%;
+    height: 2px;
+    border-radius: 3px;
+    background: $verde;
+  }
+
+
+  /* Hero */
+
+  .hero {
+    min-height: 283px;
+    margin: 5px 8px 0;
+    padding: 30px 18px;
+    border-radius: 0;
+  }
+
+  .hero h1 {
+    margin-bottom: 10px;
+    font-size: 28px;
+    line-height: 1.35;
+  }
+
+  .hero p {
+    margin-bottom: 24px;
+    font-size: 18px;
+  }
+
+  .search-box {
+    min-height: 46px;
+    padding: 4px 8px 4px 13px;
+    border-radius: 18px;
+  }
+
+  .search-box input {
+    font-size: 13px;
+  }
+
+  .search-icon {
+    width: 34px;
+    height: 34px;
+    background: transparent;
+    color: $carbon;
+    font-size: 27px;
+  }
+
+
+  /* Filtros */
+
+  .quick-filters {
+    min-height: 110px;
+    padding: 25px 12px;
+    gap: 10px;
+  }
+
+  .filter-link {
+    min-width: 0;
+    min-height: 43px;
+    flex: 1;
+    padding: 8px 6px;
+    gap: 6px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .filter-icon {
+    font-size: 17px;
+  }
+
+
+  /* Contenido en una columna */
+
+  .home-content {
+    margin: 0 5%;
+    padding-top: 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    border-top: 1px solid $linea;
+  }
+
+  .featured-section {
+    width: 100%;
+  }
+
+  .section-heading {
+    margin-bottom: 25px;
+    gap: 8px;
+  }
+
+  .section-heading h2 {
+    font-size: 20px;
+  }
+
+  .view-all {
+    gap: 3px;
+    font-size: 13px;
+  }
+
+  .view-all span {
+    font-size: 27px;
+  }
+
+
+  /* Tarjetas en tres columnas, como el wireframe */
+
+  .experience-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .experience-image {
+    aspect-ratio: 1 / 1;
+    border-radius: 10px;
+  }
+
+  .experience-info {
+    padding: 10px 2px;
+  }
+
+  .experience-info h3 {
+    margin-bottom: 7px;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+
+  .experience-description,
+  .experience-location {
+    margin: 5px 0;
+    font-size: 10px;
+    line-height: 1.4;
+  }
+
+  .experience-state {
+    padding: 4px 7px;
+    font-size: 9px;
+  }
+
+  .experience-count {
+    font-size: 11px;
+  }
+
+
+  /* Mapa y mensaje */
+
+  .map-section {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 20px;
+    padding: 5px 5px 15px;
+  }
+
+  .map-placeholder {
+    min-height: 0;
+    aspect-ratio: 1 / 1;
+    border-radius: 8px;
+  }
+
+  .map-placeholder-content {
+    padding: 10px;
+  }
+
+  .map-placeholder-icon {
+    font-size: 25px;
+  }
+
+  .map-placeholder-content p {
+    font-size: 11px;
+  }
+
+  .map-placeholder-content span:last-child {
+    font-size: 9px;
+  }
+
+  .nearby-message h2 {
+    font-size: 17px;
+  }
+
+  .nearby-message a {
+    font-size: 13px;
+  }
+
+
+  /* Estado de conexión */
+
+  .connection-status {
+    margin: 20px;
+    font-size: 10px;
+  }
+
+
+  /* Barra inferior fija */
+
+  .mobile-bottom-nav {
+    position: fixed;
+    z-index: 100;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    min-height: 78px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    background: $verde;
+  }
+
+  .mobile-bottom-nav a {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: $blanco;
+    font-size: 26px;
+  }
+
+  .mobile-bottom-nav .add-experience {
+    width: 55px;
+    height: 55px;
+    margin-top: -20px;
+    border-radius: 50%;
+    background: $marfil;
+    color: $verde;
+    font-size: 38px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+  }
+
+}
+
+
+/* =========================================
+   MÓVILES MUY ESTRECHOS
+   ========================================= */
+
+@media (max-width: 360px) {
+
+  .experience-list {
+    gap: 8px;
+  }
+
+  .experience-info h3 {
+    font-size: 11px;
+  }
+
+  .experience-description,
+  .experience-location {
+    font-size: 9px;
+  }
+
+  .section-heading h2 {
+    font-size: 18px;
+  }
+
+}

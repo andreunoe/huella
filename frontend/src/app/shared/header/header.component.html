@@ -1,0 +1,34 @@
+<header class="app-header">
+
+  <!-- Logotipo y nombre de Huella -->
+  <a routerLink="/" class="brand" aria-label="Huella, página de inicio">
+    <div class="brand-icon" aria-hidden="true">H</div>
+
+    <div class="brand-text">
+      <span class="brand-name">Huella</span>
+      <span class="brand-description">
+        Diario visual de exploración
+      </span>
+    </div>
+  </a>
+
+  <!-- Navegación de escritorio -->
+  <nav class="main-nav" aria-label="Navegación principal">
+    <a routerLink="/">Inicio</a>
+    <a routerLink="/" fragment="experiencias">Explorar</a>
+    <a routerLink="/login">Mi Huella</a>
+  </nav>
+
+  <!-- Acceso de usuario -->
+  <a routerLink="/login" class="profile-link" aria-label="Mi perfil">
+    <span aria-hidden="true">●</span>
+  </a>
+
+  <!-- Menú de móvil -->
+  <a routerLink="/" fragment="experiencias" class="mobile-menu" aria-label="Ir a explorar">
+    <span></span>
+    <span></span>
+    <span></span>
+  </a>
+
+</header>

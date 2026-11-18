@@ -1,0 +1,149 @@
+
+/* =========================================
+   PÁGINA DE INICIO DE SESIÓN
+   ========================================= */
+
+$verde: #245C45;
+$verde-oscuro: #183D30;
+$ocre: #D6A84F;
+$marfil: #F7F6F0;
+$blanco: #FFFFFF;
+$carbon: #202923;
+$gris: #777D78;
+
+:host {
+  display: block;
+  min-height: 100vh;
+  font-family: 'Inter', sans-serif;
+  color: $carbon;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.login-page {
+  min-height: calc(100vh - 105px);
+  padding: 50px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: $marfil;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 460px;
+  padding: 42px;
+  border-radius: 16px;
+  background: $blanco;
+  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.07);
+}
+
+.login-header {
+  margin-bottom: 32px;
+  text-align: center;
+}
+
+.login-header h1 {
+  margin: 0 0 12px;
+  color: $verde-oscuro;
+  font-family: 'Manrope', sans-serif;
+  font-size: 29px;
+  font-weight: 800;
+}
+
+.login-header p {
+  margin: 0;
+  color: $gris;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.form-group {
+  margin-bottom: 22px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 8px;
+  color: $carbon;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.form-group input {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid #DEDED8;
+  border-radius: 8px;
+  background: $blanco;
+  color: $carbon;
+  font: inherit;
+  font-size: 14px;
+}
+
+.form-group input:focus {
+  outline: 2px solid $ocre;
+  outline-offset: 2px;
+  border-color: $verde;
+}
+
+.form-group input::placeholder {
+  color: #999E99;
+}
+
+.login-card button {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 8px;
+  border: none;
+  border-radius: 8px;
+  background: $verde;
+  color: $blanco;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.login-card button:hover {
+  background: $verde-oscuro;
+}
+
+.login-card button:focus-visible {
+  outline: 3px solid $ocre;
+  outline-offset: 3px;
+}
+
+.login-footer {
+  margin: 25px 0 0;
+  text-align: center;
+  color: $gris;
+  font-size: 13px;
+}
+
+.login-footer a {
+  color: $verde;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Adaptación a móvil */
+@media (max-width: 700px) {
+
+  .login-page {
+    min-height: calc(100vh - 85px);
+    padding: 30px 18px;
+  }
+
+  .login-card {
+    padding: 30px 24px;
+  }
+
+  .login-header h1 {
+    font-size: 25px;
+  }
+}

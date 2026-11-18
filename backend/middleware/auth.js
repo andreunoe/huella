@@ -1,0 +1,61 @@
+
+const jwt = require('jsonwebtoken');
+
+// Middleware para verificar el token JWT
+function verificarToken(req, res, next) {
+
+  // Obtener el token de la cabecera Authorization
+  const authorization = req.headers.authorization;
+
+  // Comprobar que se ha enviado la cabecera
+  if (!authorization) {
+    return res.status(401).json({
+      mensaje: 'Debes iniciar sesión para acceder a este recurso.'
+    });
+  }
+
+  // Comprobar que utiliza el formato Bearer
+  const partes = authorization.split(' ');
+
+  if (partes.length !== 2 || partes[0] !== 'Bearer') {
+    return res.status(401).json({
+      mensaje: 'Formato de token no válido.'
+    });
+  }
+
+  const token = partes[1];
+
+  // Comprobar que existe la clave secreta
+  if (!process.env.JWT_SECRET) {
+    console.error('No se ha configurado JWT_SECRET.');
+
+    return res.status(500).json({
+      mensaje: 'Error de configuración del servidor.'
+    });
+  }
+
+  try {
+
+    // Verificar la firma y la validez del token
+    const datosUsuario = jwt.verify(
+      token,
+      process.env.JWT_SECRET
+    );
+
+    // Guardar los datos del usuario en la petición
+    req.usuario = datosUsuario;
+
+    // Continuar hacia la ruta solicitada
+    next();
+
+  } catch (error) {
+
+    return res.status(401).json({
+      mensaje: 'El token no es válido o ha caducado.'
+    });
+
+  }
+}
+
+// Exportar el middleware para utilizarlo en server.js
+module.exports = verificarToken;

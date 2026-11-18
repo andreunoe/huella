@@ -1,0 +1,133 @@
+
+<app-header></app-header>
+
+<main class="nueva-experiencia">
+  <section class="formulario-contenedor">
+
+    <h1>Nueva experiencia</h1>
+
+    <p class="introduccion">
+      Guarda una nueva experiencia y empieza a construir tu Huella.
+    </p>
+
+    <form (ngSubmit)="crearExperiencia()">
+
+      <!-- Imagen -->
+      <div class="campo">
+        <label for="imagen">Imagen de portada</label>
+        <input
+          type="file"
+          id="imagen"
+          name="imagen"
+          accept="image/*"
+          (change)="seleccionarImagen($event)"
+        >
+        <small>Selecciona una imagen para acompañar tu experiencia.</small>
+      </div>
+
+      <!-- Título -->
+      <div class="campo">
+        <label for="titulo">Título *</label>
+        <input
+          type="text"
+          id="titulo"
+          name="titulo"
+          [(ngModel)]="titulo"
+          placeholder="Ej. Ruta por la sierra"
+          required
+        >
+      </div>
+
+      <!-- Descripción -->
+      <div class="campo">
+        <label for="descripcion">Descripción</label>
+        <textarea
+          id="descripcion"
+          name="descripcion"
+          [(ngModel)]="descripcion"
+          rows="4"
+          placeholder="Cuéntanos algo sobre esta experiencia..."
+        ></textarea>
+      </div>
+
+      <!-- Categoría -->
+      <div class="campo">
+        <label for="categoria">Categoría *</label>
+        <select
+          id="categoria"
+          name="categoria"
+          [(ngModel)]="categoria"
+          required
+        >
+          <option value="" disabled>Selecciona una categoría</option>
+          <option value="senderismo">Senderismo</option>
+          <option value="ciclismo">Ciclismo</option>
+          <option value="montana">Montaña</option>
+          <option value="naturaleza">Naturaleza</option>
+          <option value="viajes">Viajes</option>
+          <option value="otros">Otros</option>
+        </select>
+      </div>
+
+      <!-- Ubicación -->
+      <div class="campo">
+        <label for="ubicacion">Ubicación</label>
+        <input
+          type="text"
+          id="ubicacion"
+          name="ubicacion"
+          [(ngModel)]="ubicacion"
+          placeholder="Ej. Madrid"
+        >
+      </div>
+
+      <!-- Visibilidad -->
+      <div class="campo">
+        <label for="visibilidad">Visibilidad de la experiencia</label>
+        <select
+          id="visibilidad"
+          name="visibilidad"
+          [(ngModel)]="visibilidad"
+        >
+          <option value="privada">Privada (solo yo puedo verla)</option>
+          <option value="publica">Pública (otros usuarios pueden descubrirla)</option>
+        </select>
+      </div>
+
+      <!-- Botones -->
+      <div class="acciones-formulario">
+
+        <button
+          type="submit"
+          [disabled]="cargando"
+          class="boton-guardar"
+        >
+          {{ cargando ? 'Guardando...' : 'Guardar experiencia' }}
+        </button>
+
+        <button
+          type="button"
+          class="boton-cancelar"
+          routerLink="/"
+        >
+          Cancelar
+        </button>
+
+      </div>
+
+      <!-- Mensajes -->
+      <p *ngIf="mensaje" class="mensaje-exito">
+        {{ mensaje }}
+      </p>
+
+      <p *ngIf="error" class="mensaje-error">
+        {{ error }}
+      </p>
+
+    </form>
+
+  </section>
+</main>
+
+
+

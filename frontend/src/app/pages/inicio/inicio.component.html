@@ -1,0 +1,247 @@
+
+<div class="app-container">
+
+  <!-- CABECERA -->
+  <app-header></app-header>
+
+
+  <main id="inicio">
+
+    <!-- PRESENTACIÓN Y BUSCADOR -->
+    <section class="hero">
+
+      <div class="hero-content">
+        <h1>
+          Descubre nuevas<br />
+          experiencias
+        </h1>
+
+        <p>Explora, descubre, vive.</p>
+
+        <label class="search-box">
+          <span class="visually-hidden">Buscar experiencias</span>
+
+          <input
+            type="search"
+            placeholder="Buscar experiencias..."
+            aria-label="Buscar experiencias"
+            (input)="buscarExperiencias($event)"
+          />
+
+          <span class="search-icon" aria-hidden="true">⌕</span>
+        </label>
+      </div>
+
+    </section>
+
+
+    <!-- ACCESOS RÁPIDOS -->
+    <nav class="quick-filters" aria-label="Accesos para explorar">
+
+      <a href="#experiencias" class="filter-link">
+        <span class="filter-icon" aria-hidden="true">◆</span>
+        <span>Categoría</span>
+      </a>
+
+      <a href="#experiencias" class="filter-link">
+        <span class="filter-icon" aria-hidden="true">●</span>
+        <span>Ubicación</span>
+      </a>
+
+      <a href="#mapa" class="filter-link">
+        <span class="filter-icon" aria-hidden="true">⌖</span>
+        <span>Mapa</span>
+      </a>
+
+    </nav>
+
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <div class="home-content">
+
+      <!-- EXPERIENCIAS DESTACADAS -->
+      <section
+        id="experiencias"
+        class="featured-section"
+        aria-labelledby="featured-title"
+      >
+
+        <div class="section-heading">
+          <h2 id="featured-title">Experiencias destacadas</h2>
+
+          <a href="#experiencias" class="view-all">
+            Ver todas
+            <span aria-hidden="true">›</span>
+          </a>
+        </div>
+
+
+        <!-- ERROR DE CONEXIÓN -->
+        <div
+          *ngIf="mensajeError"
+          class="error-message"
+          role="alert"
+        >
+          {{ mensajeError }}
+        </div>
+
+
+        <!-- ESTADO VACÍO: TODAVÍA NO HAY EXPERIENCIAS -->
+        <div
+          *ngIf="experiencias.length === 0 && !mensajeError"
+          class="empty-state"
+        >
+          <h3>Tu historia empieza aquí</h3>
+
+          <p>
+            Todavía no hay experiencias registradas.
+            Cuando se incorporen experiencias, aparecerán en este espacio.
+          </p>
+        </div>
+
+
+        <!-- ESTADO VACÍO: NO HAY COINCIDENCIAS CON LA BÚSQUEDA -->
+        <div
+          *ngIf="experiencias.length > 0 && experienciasFiltradas.length === 0"
+          class="empty-state"
+        >
+          <h3>No se han encontrado experiencias</h3>
+
+          <p>
+            Prueba con otro título, descripción o ubicación.
+          </p>
+        </div>
+
+
+        <!-- TARJETAS DINÁMICAS -->
+        <div
+          *ngIf="experienciasFiltradas.length > 0"
+          class="experience-list"
+        >
+
+          <article
+            class="experience-card"
+            *ngFor="let experiencia of experienciasFiltradas"
+          >
+
+            <!-- Fotografía principal -->
+            <div class="experience-image">
+
+              <img
+                *ngIf="experiencia.fotos.length > 0"
+                [src]="experiencia.fotos[0].url"
+                [alt]="experiencia.fotos[0].descripcion || experiencia.titulo"
+              />
+
+              <div
+                *ngIf="experiencia.fotos.length === 0"
+                class="image-placeholder"
+                aria-label="Esta experiencia no tiene fotografías"
+              >
+                <span aria-hidden="true">✧</span>
+              </div>
+
+            </div>
+
+
+            <!-- Información -->
+            <div class="experience-info">
+
+              <h3>{{ experiencia.titulo }}</h3>
+
+              <p
+                *ngIf="experiencia.descripcion"
+                class="experience-description"
+              >
+                {{ experiencia.descripcion }}
+              </p>
+
+              <p
+                *ngIf="experiencia.ubicacion"
+                class="experience-location"
+              >
+                {{ experiencia.ubicacion }}
+              </p>
+
+              <span class="experience-state">
+                {{ experiencia.estado }}
+              </span>
+
+            </div>
+
+          </article>
+
+        </div>
+
+
+        <!-- INFORMACIÓN ADICIONAL -->
+        <p class="experience-count">
+          {{ totalExperiencias }} experiencias registradas
+        </p>
+
+      </section>
+
+
+      <!-- MAPA Y DESCUBRIMIENTO -->
+      <aside id="mapa" class="map-section">
+
+        <div class="map-placeholder">
+          <div class="map-placeholder-content">
+            <span class="map-placeholder-icon" aria-hidden="true">⌖</span>
+            <p>Mapa de experiencias</p>
+            <span>Próximamente</span>
+          </div>
+        </div>
+
+        <div class="nearby-message">
+          <h2>¿Buscas experiencias cerca de ti?</h2>
+
+          <a href="#experiencias">
+            Descúbrelas
+          </a>
+        </div>
+
+      </aside>
+
+    </div>
+
+
+    <!-- ESTADO DE CONEXIÓN -->
+    <div class="connection-status">
+      <span class="status-dot"></span>
+      <span>{{ mensajeBackend }}</span>
+    </div>
+
+  </main>
+
+
+  <!-- NAVEGACIÓN INFERIOR PARA MÓVIL -->
+  <nav class="mobile-bottom-nav" aria-label="Navegación inferior">
+
+    <a href="#experiencias" aria-label="Explorar">
+      <span aria-hidden="true">⌕</span>
+    </a>
+
+    <a href="#experiencias" aria-label="Favoritos">
+      <span aria-hidden="true">♥</span>
+    </a>
+
+    <a
+      href="#experiencias"
+      class="add-experience"
+      aria-label="Añadir experiencia"
+    >
+      <span aria-hidden="true">+</span>
+    </a>
+
+    <a href="#mi-huella" aria-label="Mi Huella">
+      <span aria-hidden="true">▣</span>
+    </a>
+
+    <a href="#mi-huella" aria-label="Mi perfil">
+      <span aria-hidden="true">●</span>
+    </a>
+
+  </nav>
+
+</div>

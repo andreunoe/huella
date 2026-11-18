@@ -1,0 +1,133 @@
+.registro-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  background-color: #F7F6F0;
+  font-family: 'Inter', sans-serif;
+}
+
+.registro-card {
+  width: 100%;
+  max-width: 460px;
+  padding: 40px;
+  background-color: #FFFFFF;
+  border-radius: 18px;
+  box-shadow: 0 8px 30px rgba(24, 61, 48, 0.08);
+}
+
+.registro-header {
+  text-align: center;
+  margin-bottom: 30px;
+
+  h1 {
+    color: #245C45;
+    font-family: 'Manrope', sans-serif;
+    font-size: 30px;
+    margin-bottom: 12px;
+  }
+
+  p {
+    color: #68736C;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 20px;
+
+  label {
+    color: #202923;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px 15px;
+    border: 1px solid #D9DED9;
+    border-radius: 8px;
+    font-size: 15px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s;
+
+    &:focus {
+      border-color: #245C45;
+    }
+
+    &::placeholder {
+      color: #A0A9A2;
+    }
+  }
+}
+
+.mensaje-error {
+  color: #B42318;
+  font-size: 14px;
+  margin-bottom: 18px;
+}
+.mensaje-exito {
+  color: #245C45;
+  font-size: 14px;
+  margin-bottom: 18px;
+}
+
+button {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 8px;
+  background-color: #245C45;
+  color: #FFFFFF;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background-color: #183D30;
+  }
+
+  &:focus-visible {
+    outline: 3px solid #D6A84F;
+    outline-offset: 3px;
+  }
+}
+button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.registro-footer {
+  margin-top: 25px;
+  text-align: center;
+  color: #68736C;
+  font-size: 14px;
+
+  a {
+    color: #245C45;
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .registro-card {
+    padding: 28px 22px;
+  }
+
+  .registro-header h1 {
+    font-size: 26px;
+  }
+}

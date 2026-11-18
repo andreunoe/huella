@@ -1,0 +1,181 @@
+
+/* =========================================
+   HEADER DE HUELLA
+   Estilos compartidos entre las páginas
+   ========================================= */
+
+/* Identidad visual */
+$verde: #245C45;
+$verde-oscuro: #183D30;
+$ocre: #D6A84F;
+$marfil: #F7F6F0;
+$blanco: #FFFFFF;
+$carbon: #202923;
+
+/* Tipografías */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+
+/* =========================================
+   CABECERA
+   ========================================= */
+
+:host {
+  display: block;
+  font-family: 'Inter', sans-serif;
+}
+
+.app-header {
+  min-height: 105px;
+  padding: 16px 3.2%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  background: $marfil;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.brand-icon {
+  width: 62px;
+  height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid $ocre;
+  border-radius: 50%;
+  color: $verde;
+  font-family: 'Manrope', sans-serif;
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.brand-name {
+  color: $verde-oscuro;
+  font-family: 'Manrope', sans-serif;
+  font-size: 36px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.brand-description {
+  margin-top: 3px;
+  font-size: 10px;
+  color: $carbon;
+}
+
+.main-nav {
+  display: flex;
+  align-items: center;
+  gap: 55px;
+  margin-left: auto;
+}
+
+.main-nav a {
+  color: $verde;
+  font-size: 18px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.main-nav a:hover {
+  color: $ocre;
+}
+
+.profile-link {
+  width: 54px;
+  height: 54px;
+  margin-left: 35px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: $verde;
+  color: $blanco;
+  font-size: 30px;
+  text-decoration: none;
+}
+
+.mobile-menu {
+  display: none;
+}
+
+
+/* =========================================
+   TABLETS
+   ========================================= */
+
+@media (max-width: 1050px) {
+
+  .main-nav {
+    gap: 25px;
+  }
+
+  .main-nav a {
+    font-size: 18px;
+  }
+}
+
+
+/* =========================================
+   MÓVIL
+   ========================================= */
+
+@media (max-width: 700px) {
+
+  .app-header {
+    min-height: 85px;
+    padding: 12px 18px;
+  }
+
+  .brand {
+    gap: 8px;
+  }
+
+  .brand-icon {
+    width: 43px;
+    height: 43px;
+    font-size: 22px;
+  }
+
+  .brand-name {
+    font-size: 23px;
+  }
+
+  .brand-description {
+    font-size: 8px;
+  }
+
+  .main-nav,
+  .profile-link {
+    display: none;
+  }
+
+  .mobile-menu {
+    width: 28px;
+    height: 25px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 3px 0;
+  }
+
+  .mobile-menu span {
+    width: 100%;
+    height: 2px;
+    border-radius: 3px;
+    background: $verde;
+  }
+}

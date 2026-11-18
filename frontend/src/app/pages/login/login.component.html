@@ -1,0 +1,53 @@
+
+<app-header></app-header>
+
+<main class="login-page">
+  <section class="login-card">
+
+    <div class="login-header">
+      <h1>Bienvenido de nuevo</h1>
+      <p>Inicia sesión y continúa explorando con Huella.</p>
+    </div>
+
+    <form (ngSubmit)="iniciarSesion()">
+
+      <div class="form-group">
+        <label for="email">Correo electrónico</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          [(ngModel)]="email"
+          placeholder="nombre@ejemplo.com"
+          required>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Contraseña</label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          [(ngModel)]="password"
+          placeholder="Introduce tu contraseña"
+          required>
+      </div>
+
+      <button type="submit" [disabled]="iniciandoSesion"> {{ iniciandoSesion ? 'Iniciando sesión...' : 'Iniciar sesión' }} </button>
+
+    </form>
+
+    <!-- Mensaje de error -->
+    <p *ngIf="mensajeError" class="mensaje-error"> {{ mensajeError }} </p>
+
+    <!-- Mensaje de éxito -->
+    <p *ngIf="mensajeExito" class="mensaje-exito"> {{ mensajeExito }} </p>
+
+    <p class="login-footer">
+      ¿Todavía no tienes cuenta?
+      <a routerLink="/registro">Crear una cuenta</a>
+    </p>
+
+  </section>
+</main>
+
