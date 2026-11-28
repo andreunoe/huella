@@ -1,0 +1,217 @@
+
+<app-header></app-header>
+
+<main class="mi-huella-layout">
+
+  <!-- Menú lateral -->
+  <aside class="menu-lateral">
+    <h2>Mi Huella</h2>
+
+    <nav>
+      <a routerLink="/mi-perfil" class="activo">Mi perfil</a>
+      <a routerLink="/mis-experiencias">Mis experiencias</a>
+      <a routerLink="/guardadas">Guardadas</a>
+      <a routerLink="/planificadas">Planificadas</a>
+      <a routerLink="/mis-colecciones">Colecciones</a>
+      <a routerLink="/estadisticas">Estadísticas</a>
+      <a routerLink="/configuracion">Configuración</a>
+    </nav>
+  </aside>
+
+  <!-- Contenido principal -->
+  <section class="contenido-principal">
+
+    <div class="encabezado-pagina">
+      <span class="etiqueta">TU ESPACIO PERSONAL</span>
+      <h1>Mi perfil</h1>
+      <p>Consulta tu actividad y gestiona tus datos personales.</p>
+    </div>
+
+    <!-- Cargando perfil -->
+    <div *ngIf="cargando" class="mensaje-cargando">
+      Cargando tu perfil...
+    </div>
+
+    <div *ngIf="mensajeError" class="mensaje error">
+      {{ mensajeError }}
+    </div>
+
+    <ng-container *ngIf="!cargando && usuario">
+
+      <!-- Identidad del usuario -->
+      <div class="perfil-identidad">
+
+        <div class="perfil-avatar">
+          {{ usuario.nombre ? usuario.nombre.charAt(0).toUpperCase() : 'H' }}
+        </div>
+
+        <div class="datos-identidad">
+          <h2>{{ usuario.nombre }}</h2>
+
+          <p>
+            Miembro desde:
+            {{ usuario.fecha_creacion | date:'dd/MM/yyyy' }}
+          </p>
+        </div>
+
+      </div>
+
+      <!-- Resumen de actividad -->
+      <section class="seccion-perfil">
+
+        <h2>Mi actividad</h2>
+
+        <div *ngIf="cargandoResumen" class="mensaje-cargando">
+          Cargando estadísticas...
+        </div>
+
+        <div *ngIf="mensajeErrorResumen" class="mensaje error">
+          {{ mensajeErrorResumen }}
+        </div>
+
+        <div *ngIf="!cargandoResumen" class="estadisticas-perfil">
+
+          <div class="estadistica-card">
+            <span class="estadistica-icono">✓</span>
+            <strong>{{ totalRealizadas }}</strong>
+            <span>Experiencias realizadas</span>
+          </div>
+
+          <div class="estadistica-card">
+            <span class="estadistica-icono">♡</span>
+            <strong>{{ totalGuardadas }}</strong>
+            <span>Experiencias guardadas</span>
+          </div>
+
+          <div class="estadistica-card">
+            <span class="estadistica-icono">▣</span>
+            <strong>{{ totalPlanificadas }}</strong>
+            <span>Experiencias planificadas</span>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- Datos personales -->
+      <section class="seccion-perfil">
+
+        <div class="titulo-seccion">
+          <h2>Datos personales</h2>
+          <p>Modifica la información de tu cuenta.</p>
+        </div>
+
+        <div class="perfil-card">
+
+          <form (ngSubmit)="guardarCambios()">
+
+            <div class="campo">
+              <label for="nombre">Nombre</label>
+              <input
+                id="nombre"
+                type="text"
+                name="nombre"
+                [(ngModel)]="nombre"
+                maxlength="100"
+                required
+                placeholder="Tu nombre"
+              >
+            </div>
+
+            <div class="campo">
+              <label for="email">Correo electrónico</label>
+              <input
+                id="email"
+                type="email"
+                name="email"
+                [(ngModel)]="email"
+                maxlength="255"
+                required
+                placeholder="tu@email.com"
+              >
+            </div>
+
+            <div *ngIf="mensajeExito" class="mensaje exito">
+              {{ mensajeExito }}
+            </div>
+
+            <div class="acciones">
+              <button type="submit" [disabled]="guardando">
+                {{ guardando ? 'Guardando...' : 'Guardar cambios' }}
+              </button>
+            </div>
+
+          </form>
+
+        </div>
+
+      </section>
+
+      <!-- Últimas experiencias -->
+      <section class="seccion-perfil">
+
+        <div class="titulo-seccion">
+          <h2>Mis últimas experiencias</h2>
+          <p>Las experiencias que has añadido más recientemente a Huella.</p>
+        </div>
+
+        <div *ngIf="!cargandoResumen && ultimasExperiencias.length === 0"
+             class="estado-vacio">
+          Todavía no has publicado ninguna experiencia.
+        </div>
+
+        <div *ngIf="!cargandoResumen && ultimasExperiencias.length > 0"
+             class="ultimas-experiencias">
+
+          <article
+            class="experiencia-card"
+            *ngFor="let experiencia of ultimasExperiencias"
+            [routerLink]="['/experiencia', experiencia.id]"
+          >
+
+            <div class="experiencia-imagen">
+
+              <img
+                *ngIf="experiencia.fotos && experiencia.fotos.length > 0"
+                [src]="'http://localhost:3000' + experiencia.fotos[0].url"
+                [alt]="'Fotografía de ' + experiencia.titulo"
+              >
+
+              <div
+                *ngIf="!experiencia.fotos || experiencia.fotos.length === 0"
+                class="sin-imagen"
+              >
+                <span>Sin fotografía</span>
+              </div>
+
+            </div>
+
+            <div class="experiencia-info">
+
+              <span class="experiencia-categoria">
+                {{ experiencia.categoria || 'Experiencia' }}
+              </span>
+
+              <h3>{{ experiencia.titulo }}</h3>
+
+              <p *ngIf="experiencia.ubicacion">
+                {{ experiencia.ubicacion }}
+              </p>
+
+              <span class="experiencia-fecha">
+                {{ experiencia.fecha_creacion | date:'dd/MM/yyyy' }}
+              </span>
+
+            </div>
+
+          </article>
+
+        </div>
+
+      </section>
+
+    </ng-container>
+
+  </section>
+
+</main>

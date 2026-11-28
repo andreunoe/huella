@@ -1,0 +1,406 @@
+
+<app-header></app-header>
+
+<main class="detalle-page">
+
+  <!-- Estado de carga -->
+  <div class="mensaje-estado" *ngIf="cargando">
+    Cargando experiencia...
+  </div>
+
+  <!-- Mensaje de error -->
+  <div class="mensaje-estado mensaje-error" *ngIf="!cargando && mensajeError">
+    {{ mensajeError }}
+  </div>
+
+  <!-- Contenido de la experiencia -->
+  <ng-container *ngIf="!cargando && experiencia">
+
+    <a routerLink="/" class="volver-inicio">
+      ← Volver a explorar
+    </a>
+
+    <!-- Bloque principal -->
+    <section class="detalle-principal">
+
+      <!-- Galería de fotografías -->
+      <div class="galeria">
+
+        <div class="foto-principal" *ngIf="experiencia.fotos.length > 0">
+          <img
+            [src]="'http://localhost:3000' + experiencia.fotos[0].url"
+            [alt]="experiencia.fotos[0].descripcion || experiencia.titulo">
+        </div>
+
+        <div class="sin-fotos" *ngIf="experiencia.fotos.length === 0">
+          <span>Esta experiencia todavía no tiene fotografías.</span>
+        </div>
+
+        <!-- Miniaturas -->
+        <div class="miniaturas" *ngIf="experiencia.fotos.length > 1">
+          <div
+            class="miniatura"
+            *ngFor="let foto of experiencia.fotos.slice(1, 4)">
+            <img
+              [src]="'http://localhost:3000' + foto.url"
+              [alt]="foto.descripcion || experiencia.titulo">
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Información de la experiencia -->
+      <div class="informacion-experiencia">
+
+        <span class="categoria" *ngIf="experiencia.categoria">
+          {{ experiencia.categoria }}
+        </span>
+
+        <h1>{{ experiencia.titulo }}</h1>
+
+        <div class="datos-experiencia">
+
+          <p *ngIf="experiencia.ubicacion">
+            <span aria-hidden="true">⌖</span>
+            {{ experiencia.ubicacion }}
+          </p>
+
+          <p>
+            <span aria-hidden="true">●</span>
+            {{ experiencia.usuario_nombre }}
+          </p>
+
+          <p *ngIf="experiencia.fecha_experiencia">
+            <span aria-hidden="true">◷</span>
+            {{ experiencia.fecha_experiencia | date:'dd/MM/yyyy' }}
+          </p>
+
+        </div>
+
+        <p class="descripcion">
+          {{ experiencia.descripcion || 'Esta experiencia todavía no tiene descripción.' }}
+        </p>
+
+        
+        <!-- Indicadores de la experiencia -->
+        <div class="resumen-indicadores">
+
+            <div class="indicador">
+                <span class="indicador-icono" aria-hidden="true">↗</span>
+                <span class="indicador-valor">—</span>
+                <span class="indicador-titulo">Distancia</span>
+            </div>
+
+            <div class="indicador">
+                <span class="indicador-icono" aria-hidden="true">◷</span>
+                <span class="indicador-valor">—</span>
+                <span class="indicador-titulo">Duración</span>
+            </div>
+
+            <div class="indicador">
+                <span class="indicador-icono" aria-hidden="true">◇</span>
+                <span class="indicador-valor">—</span>
+                <span class="indicador-titulo">Dificultad</span>
+            </div>
+
+        </div>
+
+        <!-- Botones de acciones -->
+        <div class="acciones-experiencia">
+
+            <!--
+            <button type="button" class="boton-accion" (click)="guardarExperiencia()" [disabled]="guardando">
+                <span aria-hidden="true">♡</span>
+                    {{ guardando ? 'Guardando...' : 'Guardar' }}
+            </button>
+            <p *ngIf="mensajeGuardado" class="mensaje-guardado" role="status" aria-live="polite">{{ mensajeGuardado }}</p>-->
+            <div class="grupo-boton-guardar">
+                <button
+                    type="button"
+                    class="boton-accion"
+                    (click)="guardarExperiencia()"
+                    [disabled]="guardando || yaEstaGuardada">
+
+                    <span aria-hidden="true">{{ yaEstaGuardada ? '♥' : '♡' }}</span>
+
+                    {{ yaEstaGuardada
+                        ? 'Guardada'
+                        : (guardando ? 'Guardando...' : 'Guardar') }}
+                </button>
+                <p *ngIf="mensajeGuardado" class="mensaje-guardado" role="status" aria-live="polite">{{ mensajeGuardado }}</p>
+            </div>
+
+            <div class="grupo-boton-planificar">
+                <!-- Selector de fecha prevista -->
+                <div class="campo-fecha-planificacion">
+                    <label for="fechaPrevista">¿Cuándo tienes previsto realizar esta experiencia?</label>
+
+                    <input
+                        type="date"
+                        id="fechaPrevista"
+                        name="fechaPrevista"
+                        [(ngModel)]="fechaPrevista"
+                        [min]="fechaMinima"
+                        required
+                    />
+                </div>
+
+            <button
+                type="button"
+                class="boton-accion"
+                (click)="planificarExperiencia()"
+                [disabled]="planificando || yaEstaPlanificada">
+
+                    <span aria-hidden="true">▦</span>
+                        {{ yaEstaPlanificada
+                            ? 'Planificada'
+                            : (planificando ? 'Planificando...' : 'Planificar') }}
+            </button>
+            <p *ngIf="mensajePlanificacion" class="mensaje-guardado" role="status">{{ mensajePlanificacion }}</p>
+            </div>
+
+            <button type="button" class="boton-accion boton-realizar">
+                <span aria-hidden="true">➜</span>
+                    Realizar
+            </button>
+
+            <button
+                type="button"
+                class="boton-accion"
+                (click)="abrirSelectorColeccion()">
+
+                <span aria-hidden="true">▤</span>
+                Añadir a colección
+            </button>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- Navegación por las secciones 
+    <nav class="navegacion-detalle" aria-label="Secciones de la experiencia">
+      <a href="#sobre-experiencia">Sobre la experiencia</a>
+      <a href="#ruta">Ruta</a>
+      <a href="#fotografias">Fotos</a>
+      <a href="#realizaciones">Realizaciones</a>
+    </nav>-->
+    
+
+    <!-- Sección de descripción 
+    <section id="sobre-experiencia" class="seccion-detalle">
+      <h2>Sobre la experiencia</h2>
+
+      <p>
+        {{ experiencia.descripcion || 'No hay información adicional sobre esta experiencia.' }}
+      </p>
+    </section>-->
+
+    <!-- Sección de ruta 
+    <section id="ruta" class="seccion-detalle">
+      <h2>Ruta</h2>
+
+      <p *ngIf="experiencia.latitud !== null && experiencia.longitud !== null">
+        Coordenadas: {{ experiencia.latitud }}, {{ experiencia.longitud }}
+      </p>
+
+      <p *ngIf="experiencia.latitud === null || experiencia.longitud === null">
+        Todavía no hay información geográfica disponible.
+      </p>
+    </section>-->
+
+    <!-- Sección de fotografías 
+    <section id="fotografias" class="seccion-detalle">
+      <h2>Fotografías</h2>
+
+      <div class="galeria-completa" *ngIf="experiencia.fotos.length > 0">
+        <img
+          *ngFor="let foto of experiencia.fotos"
+          [src]="'http://localhost:3000' + foto.url"
+          [alt]="foto.descripcion || experiencia.titulo">
+      </div>
+
+      <p *ngIf="experiencia.fotos.length === 0">
+        No hay fotografías disponibles.
+      </p>
+    </section>-->
+
+    <!-- Sección de realizaciones -
+    <section id="realizaciones" class="seccion-detalle">
+      <h2>Realizaciones</h2>
+      <p>
+        Aquí se mostrarán las realizaciones de esta experiencia.
+      </p>
+    </section>-->
+
+
+    <!-- Navegación por las secciones -->
+    <nav class="navegacion-detalle" aria-label="Secciones de la experiencia">
+
+      <button
+        type="button"
+        [class.activa]="seccionActiva === 'sobre'"
+        [attr.aria-selected]="seccionActiva === 'sobre'"
+        (click)="cambiarSeccion('sobre')">
+        Sobre la experiencia
+      </button>
+
+      <button
+        type="button"
+        [class.activa]="seccionActiva === 'ruta'"
+        [attr.aria-selected]="seccionActiva === 'ruta'"
+        (click)="cambiarSeccion('ruta')">
+        Ruta
+      </button>
+
+      <button
+        type="button"
+        [class.activa]="seccionActiva === 'fotos'"
+        [attr.aria-selected]="seccionActiva === 'fotos'"
+        (click)="cambiarSeccion('fotos')">
+        Fotos
+      </button>
+
+      <button
+        type="button"
+        [class.activa]="seccionActiva === 'realizaciones'"
+        [attr.aria-selected]="seccionActiva === 'realizaciones'"
+        (click)="cambiarSeccion('realizaciones')">
+        Realizaciones
+      </button>
+
+    </nav>
+
+    <!-- Sección: Sobre la experiencia -->
+    <section
+      id="sobre-experiencia"
+      class="seccion-detalle"
+      *ngIf="seccionActiva === 'sobre'">
+
+      <h2>Sobre la experiencia</h2>
+
+      <p>
+        {{ experiencia.descripcion || 'No hay información adicional sobre esta experiencia.' }}
+      </p>
+
+    </section>
+
+    <!-- Sección: Ruta -->
+    <section
+      id="ruta"
+      class="seccion-detalle"
+      *ngIf="seccionActiva === 'ruta'">
+
+      <h2>Ruta</h2>
+
+      <p *ngIf="experiencia.latitud !== null && experiencia.longitud !== null">
+        Coordenadas: {{ experiencia.latitud }}, {{ experiencia.longitud }}
+      </p>
+
+      <p *ngIf="experiencia.latitud === null || experiencia.longitud === null">
+        Todavía no hay información geográfica disponible.
+      </p>
+
+    </section>
+
+    <!-- Sección: Fotografías -->
+    <section
+      id="fotografias"
+      class="seccion-detalle"
+      *ngIf="seccionActiva === 'fotos'">
+
+      <h2>Fotografías</h2>
+
+      <div class="galeria-completa" *ngIf="experiencia.fotos.length > 0">
+        <img
+          *ngFor="let foto of experiencia.fotos"
+          [src]="'http://localhost:3000' + foto.url"
+          [alt]="foto.descripcion || experiencia.titulo">
+      </div>
+
+      <p *ngIf="experiencia.fotos.length === 0">
+        No hay fotografías disponibles.
+      </p>
+
+    </section>
+
+    <!-- Sección: Realizaciones -->
+    <section
+      id="realizaciones"
+      class="seccion-detalle"
+      *ngIf="seccionActiva === 'realizaciones'">
+
+      <h2>Realizaciones</h2>
+
+      <p>
+        Aquí se mostrarán las realizaciones de esta experiencia.
+      </p>
+
+    </section>
+
+  </ng-container>
+
+  <!-- Ventana para añadir la experiencia a una colección -->
+  <div class="modal-fondo" *ngIf="mostrarSelectorColeccion">
+
+    <div class="modal-coleccion" role="dialog" aria-modal="true"
+       aria-labelledby="titulo-modal-coleccion">
+
+        <button
+            type="button"
+            class="cerrar-modal"
+            (click)="cerrarSelectorColeccion()"
+            aria-label="Cerrar ventana">
+                ×
+        </button>
+
+        <h2 id="titulo-modal-coleccion">Añadir a colección</h2>
+        <p>Selecciona la colección donde quieres guardar esta experiencia.</p>
+        <div *ngIf="cargandoColecciones">Cargando tus colecciones...</div>
+
+        <div *ngIf="!cargandoColecciones && colecciones.length > 0">
+            <label for="selectorColecciones">Mis colecciones</label>
+            <select
+                id="selectorColecciones"
+                [(ngModel)]="coleccionSeleccionada">
+
+                <option [ngValue]="null">Selecciona una colección</option>
+                <option
+                    *ngFor="let coleccion of colecciones"
+                    [ngValue]="coleccion.id">
+                        {{ coleccion.nombre }}
+                </option>
+            </select>
+
+            <button
+                type="button"
+                class="boton-anadir-coleccion"
+                (click)="agregarAColeccion()"
+                [disabled]="!coleccionSeleccionada || agregandoColeccion">
+                    {{ agregandoColeccion ? 'Añadiendo...' : 'Añadir a colección' }}
+            </button>
+        </div>
+
+    <p
+      *ngIf="mensajeColeccion"
+      class="mensaje-coleccion"
+      role="status"
+      aria-live="polite">
+      {{ mensajeColeccion }}
+    </p>
+
+    <button
+      *ngIf="mensajeColeccion && mensajeColeccion.includes('correctamente')"
+      type="button"
+      class="boton-cerrar"
+      (click)="cerrarSelectorColeccion()">
+      Cerrar
+    </button>
+
+  </div>
+
+</div>
+
+</main>
+

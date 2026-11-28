@@ -1,0 +1,496 @@
+
+:host {
+  display: block;
+  min-height: 100vh;
+  background: #f7f8f4;
+}
+
+.mi-huella-layout {
+  display: flex;
+  min-height: calc(100vh - 70px);
+  font-family: 'Manrope', sans-serif;
+  color: #293b30;
+}
+
+/* Menú lateral */
+.menu-lateral {
+  width: 250px;
+  flex-shrink: 0;
+  padding: 35px 22px;
+  background: #eef2e9;
+  border-right: 1px solid #e0e6dc;
+}
+
+.menu-lateral h2 {
+  margin: 0 0 30px;
+  font-size: 21px;
+  font-weight: 700;
+  color: #345b43;
+}
+
+.menu-lateral nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.menu-lateral nav a {
+  padding: 12px 15px;
+  border-radius: 9px;
+  color: #536458;
+  text-decoration: none;
+  font-size: 14px;
+  transition: background 0.2s, color 0.2s;
+}
+
+.menu-lateral nav a:hover {
+  background: #e0e9dd;
+  color: #345b43;
+}
+
+.menu-lateral nav a.activo {
+  background: #dce8d9;
+  color: #315d3e;
+  font-weight: 700;
+}
+
+/* Contenido principal */
+.contenido-principal {
+  flex: 1;
+  min-width: 0;
+  padding: 55px 7%;
+}
+
+.encabezado-pagina {
+  margin-bottom: 35px;
+}
+
+.etiqueta {
+  color: #789078;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+}
+
+.encabezado-pagina h1 {
+  margin: 10px 0;
+  color: #2f4937;
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.encabezado-pagina p {
+  margin: 0;
+  color: #788579;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* Tarjeta del perfil */
+.perfil-card {
+  max-width: 650px;
+  padding: 35px;
+  background: #ffffff;
+  border: 1px solid #e7ebe3;
+  border-radius: 16px;
+  box-shadow: 0 5px 20px rgba(48, 71, 51, 0.04);
+}
+
+.perfil-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 65px;
+  height: 65px;
+  margin-bottom: 15px;
+  border-radius: 50%;
+  background: #e2ecdf;
+  color: #3c6948;
+  font-size: 27px;
+  font-weight: 700;
+}
+
+.perfil-identidad h2 {
+  margin: 0 0 6px;
+  color: #344c39;
+  font-size: 20px;
+}
+
+.perfil-identidad span {
+  display: inline-block;
+  padding: 5px 11px;
+  border-radius: 20px;
+  background: #f0f4ed;
+  color: #68806a;
+  font-size: 12px;
+  text-transform: capitalize;
+}
+
+.separador {
+  height: 1px;
+  margin: 25px 0;
+  background: #edf0ea;
+}
+
+/* Campos del formulario */
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: 22px;
+}
+
+.campo label {
+  color: #405344;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.campo input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 15px;
+  border: 1px solid #dfe6dc;
+  border-radius: 9px;
+  outline: none;
+  background: #fcfdfb;
+  color: #344c39;
+  font-family: inherit;
+  font-size: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.campo input:focus {
+  border-color: #789b7c;
+  box-shadow: 0 0 0 3px rgba(120, 155, 124, 0.12);
+}
+
+/* Información de la cuenta */
+.informacion-cuenta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-top: 30px;
+  padding: 17px 0;
+  border-top: 1px solid #edf0ea;
+  color: #829084;
+  font-size: 13px;
+}
+
+.informacion-cuenta strong {
+  color: #526a57;
+  font-weight: 600;
+}
+
+/* Botón */
+.acciones {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+.acciones button {
+  padding: 13px 23px;
+  border: none;
+  border-radius: 9px;
+  background: #456b4c;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.acciones button:hover:not(:disabled) {
+  background: #34563b;
+}
+
+.acciones button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Mensajes */
+.mensaje {
+  margin: 15px 0;
+  padding: 12px 15px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.mensaje.error {
+  background: #fcebea;
+  color: #a33e37;
+}
+
+.mensaje.exito {
+  background: #eaf3e8;
+  color: #3d7046;
+}
+
+.mensaje-cargando {
+  padding: 25px 0;
+  color: #718174;
+  font-size: 14px;
+}
+
+
+/* Identidad del usuario */
+.perfil-identidad {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 35px;
+}
+
+.perfil-identidad .perfil-avatar {
+  flex-shrink: 0;
+  margin-bottom: 0;
+}
+
+.datos-identidad h2 {
+  margin: 0 0 7px;
+  color: #344c39;
+  font-size: 21px;
+}
+
+.datos-identidad p {
+  margin: 0;
+  color: #829084;
+  font-size: 13px;
+}
+
+/* Secciones del perfil */
+.seccion-perfil {
+  margin-bottom: 40px;
+}
+
+.seccion-perfil > h2,
+.titulo-seccion h2 {
+  margin: 0 0 8px;
+  color: #344c39;
+  font-size: 20px;
+}
+
+.titulo-seccion {
+  margin-bottom: 20px;
+}
+
+.titulo-seccion p {
+  margin: 0;
+  color: #829084;
+  font-size: 13px;
+}
+
+/* Fichas de estadísticas */
+.estadisticas-perfil {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 20px;
+}
+
+.estadistica-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+  min-height: 135px;
+  padding: 22px;
+  background: #ffffff;
+  border: 1px solid #e7ebe3;
+  border-radius: 14px;
+  box-shadow: 0 4px 15px rgba(48, 71, 51, 0.035);
+}
+
+.estadistica-icono {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: #eaf1e7;
+  color: #456b4c;
+  font-size: 19px;
+}
+
+.estadistica-card strong {
+  color: #345b43;
+  font-size: 29px;
+  font-weight: 700;
+}
+
+.estadistica-card > span:last-child {
+  color: #788579;
+  font-size: 12px;
+}
+
+/* Tarjeta del formulario */
+.perfil-card {
+  max-width: 100%;
+}
+
+/* Últimas experiencias */
+.ultimas-experiencias {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.experiencia-card {
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #e7ebe3;
+  border-radius: 13px;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.experiencia-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(48, 71, 51, 0.09);
+}
+
+.experiencia-imagen {
+  width: 100%;
+  aspect-ratio: 5 / 4;
+  overflow: hidden;
+  background: #edf1e9;
+}
+
+.experiencia-imagen img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sin-imagen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: #829084;
+  font-size: 12px;
+}
+
+.experiencia-info {
+  padding: 17px;
+}
+
+.experiencia-categoria {
+  color: #789078;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.experiencia-info h3 {
+  margin: 9px 0;
+  color: #344c39;
+  font-size: 16px;
+}
+
+.experiencia-info p {
+  margin: 0 0 10px;
+  color: #788579;
+  font-size: 12px;
+}
+
+.experiencia-fecha {
+  color: #9aa59a;
+  font-size: 11px;
+}
+
+.estado-vacio {
+  padding: 30px;
+  border: 1px dashed #dce5d8;
+  border-radius: 12px;
+  color: #829084;
+  background: #fbfcfa;
+  text-align: center;
+  font-size: 13px;
+}
+
+/* Adaptación a tablets */
+@media (max-width: 850px) {
+  .estadisticas-perfil,
+  .ultimas-experiencias {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Adaptación a móviles */
+@media (max-width: 550px) {
+  .perfil-identidad {
+    gap: 14px;
+  }
+
+  .datos-identidad h2 {
+    font-size: 18px;
+  }
+
+  .estadisticas-perfil,
+  .ultimas-experiencias {
+    grid-template-columns: 1fr;
+  }
+
+  .estadistica-card {
+    min-height: auto;
+  }
+
+  .experiencia-imagen {
+    aspect-ratio: 16 / 9;
+  }
+}
+
+
+/* Adaptación a móviles */
+@media (max-width: 850px) {
+  .mi-huella-layout {
+    flex-direction: column;
+  }
+
+  .menu-lateral {
+    width: auto;
+    padding: 18px 20px;
+    border-right: none;
+    border-bottom: 1px solid #e0e6dc;
+  }
+
+  .menu-lateral h2 {
+    margin-bottom: 15px;
+  }
+
+  .menu-lateral nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .menu-lateral nav a {
+    padding: 9px 11px;
+    font-size: 12px;
+  }
+
+  .contenido-principal {
+    padding: 35px 22px;
+  }
+}
+
+@media (max-width: 500px) {
+  .encabezado-pagina h1 {
+    font-size: 27px;
+  }
+
+  .perfil-card {
+    padding: 23px 18px;
+  }
+
+  .acciones button {
+    width: 100%;
+  }
+}

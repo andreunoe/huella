@@ -19,10 +19,41 @@
     <a routerLink="/login">Mi Huella</a>
   </nav>
 
-  <!-- Acceso de usuario -->
-  <a routerLink="/login" class="profile-link" aria-label="Mi perfil">
+  <!-- Acceso y menú de usuario -->
+<div class="profile-container">
+
+  <!-- Si hay sesión iniciada -->
+  <button
+    *ngIf="sesionIniciada"
+    type="button"
+    class="profile-link"
+    aria-label="Abrir menú de perfil"
+    [attr.aria-expanded]="menuAbierto"
+    (click)="alternarMenu()">
+    <span aria-hidden="true">●</span>
+  </button>
+
+  <!-- Si no hay sesión iniciada -->
+  <a
+    *ngIf="!sesionIniciada"
+    routerLink="/login"
+    class="profile-link"
+    aria-label="Iniciar sesión">
     <span aria-hidden="true">●</span>
   </a>
+
+  <!-- Menú desplegable -->
+  <div class="profile-dropdown" *ngIf="sesionIniciada && menuAbierto">
+
+    <button
+      type="button"
+      (click)="cerrarSesion()">
+      Cerrar sesión
+    </button>
+
+  </div>
+
+</div>
 
   <!-- Menú de móvil -->
   <a routerLink="/" fragment="experiencias" class="mobile-menu" aria-label="Ir a explorar">

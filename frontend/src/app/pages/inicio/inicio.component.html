@@ -125,11 +125,15 @@
           >
 
             <!-- Fotografía principal -->
-            <div class="experience-image">
+            <a
+                class="experience-image"
+                [routerLink]="['/experiencia', experiencia.id]"
+                [attr.aria-label]="'Ver experiencia: ' + experiencia.titulo"
+            >
 
               <img
                 *ngIf="experiencia.fotos.length > 0"
-                [src]="experiencia.fotos[0].url"
+                [src]="'http://localhost:3000' + experiencia.fotos[0].url"
                 [alt]="experiencia.fotos[0].descripcion || experiencia.titulo"
               />
 
@@ -141,13 +145,15 @@
                 <span aria-hidden="true">✧</span>
               </div>
 
-            </div>
+            </a>
 
 
             <!-- Información -->
             <div class="experience-info">
 
-              <h3>{{ experiencia.titulo }}</h3>
+              <h3>
+                <a [routerLink]="['/experiencia', experiencia.id]" class="experience-title-link">{{ experiencia.titulo }}</a>
+              </h3>
 
               <p
                 *ngIf="experiencia.descripcion"

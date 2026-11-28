@@ -1,0 +1,330 @@
+
+<app-header></app-header>
+
+<div class="mi-huella-layout">
+
+  <!-- Menú lateral -->
+  <aside class="sidebar">
+
+    <div class="sidebar-title">
+      Mi Huella
+    </div>
+
+    <nav class="sidebar-nav">
+
+      <a routerLink="/mi-perfil" routerLinkActive="active">
+        Mi perfil
+      </a>
+
+      <a routerLink="/mis-experiencias" routerLinkActive="active">
+        Mis experiencias
+      </a>
+
+      <a routerLink="/guardadas" routerLinkActive="active">
+        Guardadas
+      </a>
+
+      <a routerLink="/planificadas" routerLinkActive="active">
+        Planificadas
+      </a>
+
+      <a routerLink="/mis-colecciones" routerLinkActive="active">
+        Mis colecciones
+      </a>
+
+      <a routerLink="/estadisticas" routerLinkActive="active">
+        Estadísticas
+      </a>
+
+      <a routerLink="/configuracion" routerLinkActive="active">
+        Configuración
+      </a>
+
+    </nav>
+
+  </aside>
+
+  <!-- Contenido principal -->
+  <main class="estadisticas-content">
+
+    <div class="page-heading">
+      <div>
+        <span class="section-label">MI HUELLA</span>
+        <h1>Mis estadísticas</h1>
+        <p>
+          Descubre cómo evoluciona tu actividad y revisa
+          los lugares y experiencias que has ido acumulando.
+        </p>
+      </div>
+    </div>
+
+    <!-- Cargando -->
+    <div class="loading-message" *ngIf="cargando">
+      Cargando tus estadísticas...
+    </div>
+
+    <!-- Error -->
+    <div class="error-message" *ngIf="mensajeError">
+      <p>{{ mensajeError }}</p>
+
+      <button
+        type="button"
+        class="retry-button"
+        (click)="cargarEstadisticas()">
+        Volver a intentarlo
+      </button>
+    </div>
+
+    <div *ngIf="!cargando && !mensajeError">
+
+      <!-- ACTIVIDAD -->
+      <section class="statistics-section">
+
+        <div class="section-heading">
+          <div>
+            <h2>Actividad personal</h2>
+            <p>Un resumen de tu actividad en Huella.</p>
+          </div>
+        </div>
+
+        <div class="statistics-grid">
+
+          <article class="stat-card">
+            <div class="stat-icon">✓</div>
+            <div class="stat-information">
+              <span class="stat-label">Experiencias realizadas</span>
+              <strong class="stat-number">{{ totalRealizadas }}</strong>
+            </div>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-icon">♡</div>
+            <div class="stat-information">
+              <span class="stat-label">Experiencias guardadas</span>
+              <strong class="stat-number">{{ totalGuardadas }}</strong>
+            </div>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-icon">▣</div>
+            <div class="stat-information">
+              <span class="stat-label">Experiencias planificadas</span>
+              <strong class="stat-number">{{ totalPlanificadas }}</strong>
+            </div>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-icon">▧</div>
+            <div class="stat-information">
+              <span class="stat-label">Fotografías</span>
+              <strong class="stat-number">{{ totalFotos }}</strong>
+            </div>
+          </article>
+
+        </div>
+
+      </section>
+
+      <!-- TIEMPO Y DISTANCIA -->
+      <section class="statistics-section">
+
+        <div class="section-heading">
+          <div>
+            <h2>Tiempo y distancia</h2>
+            <p>
+              Todo lo que has recorrido y el tiempo que has dedicado
+              a tus experiencias.
+            </p>
+          </div>
+        </div>
+
+        <div class="statistics-grid">
+
+          <article class="stat-card">
+            <div class="stat-icon">◷</div>
+            <div class="stat-information">
+              <span class="stat-label">Tiempo total</span>
+              <strong class="stat-pending" *ngIf="tiempoTotal === null">
+                Pendiente
+              </strong>
+              <strong class="stat-number" *ngIf="tiempoTotal !== null">
+                {{ tiempoTotal }} h
+              </strong>
+            </div>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-icon">◴</div>
+            <div class="stat-information">
+              <span class="stat-label">Tiempo medio</span>
+              <strong class="stat-pending" *ngIf="tiempoMedio === null">
+                Pendiente
+              </strong>
+              <strong class="stat-number" *ngIf="tiempoMedio !== null">
+                {{ tiempoMedio }} h
+              </strong>
+            </div>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-icon">⌁</div>
+            <div class="stat-information">
+              <span class="stat-label">Distancia total</span>
+              <strong class="stat-pending" *ngIf="distanciaTotal === null">
+                Pendiente
+              </strong>
+              <strong class="stat-number" *ngIf="distanciaTotal !== null">
+                {{ distanciaTotal }} km
+              </strong>
+            </div>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-icon">↔</div>
+            <div class="stat-information">
+              <span class="stat-label">Distancia media</span>
+              <strong class="stat-pending" *ngIf="distanciaMedia === null">
+                Pendiente
+              </strong>
+              <strong class="stat-number" *ngIf="distanciaMedia !== null">
+                {{ distanciaMedia }} km
+              </strong>
+            </div>
+          </article>
+
+        </div>
+
+        <p class="pending-note">
+          Las estadísticas de tiempo y distancia estarán disponibles
+          cuando implementemos el registro de duración y recorridos GPS
+          de las experiencias.
+        </p>
+
+      </section>
+
+      <!-- DESCUBRIMIENTOS -->
+      <section class="statistics-section">
+
+        <div class="section-heading">
+          <div>
+            <h2>Mis descubrimientos</h2>
+            <p>
+              Los lugares y las categorías que forman parte de tus experiencias.
+            </p>
+          </div>
+        </div>
+
+        <div class="statistics-grid discovery-grid">
+
+          <article class="stat-card discovery-card">
+            <div class="stat-icon">⌖</div>
+            <div class="stat-information">
+              <span class="stat-label">Lugares descubiertos</span>
+              <strong class="stat-number">{{ lugaresDescubiertos }}</strong>
+            </div>
+          </article>
+
+        </div>
+
+        <div class="chart-card">
+
+          <div class="chart-heading">
+            <h3>Categorías más utilizadas</h3>
+            <p>
+              Las categorías que más aparecen en tus experiencias realizadas.
+            </p>
+          </div>
+
+          <div
+            class="empty-chart"
+            *ngIf="categoriasMasUsadas.length === 0">
+
+            Todavía no tienes experiencias realizadas con categorías
+            para mostrar.
+
+          </div>
+
+          <div
+            class="category-list"
+            *ngIf="categoriasMasUsadas.length > 0">
+
+            <div
+              class="category-item"
+              *ngFor="let categoria of categoriasMasUsadas">
+
+              <div class="category-information">
+                <span>{{ categoria.nombre }}</span>
+                <strong>{{ categoria.total }}</strong>
+              </div>
+
+              <div class="progress-track">
+                <div
+                  class="progress-fill"
+                  [style.width.%]="categoria.porcentaje">
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- EVOLUCIÓN MENSUAL -->
+      <section class="statistics-section">
+
+        <div class="section-heading">
+          <div>
+            <h2>Mi actividad a lo largo del tiempo</h2>
+            <p>
+              Número de experiencias realizadas durante los últimos seis meses.
+            </p>
+          </div>
+        </div>
+
+        <div class="chart-card">
+
+          <div class="chart-heading">
+            <h3>Experiencias por mes</h3>
+            <p>Últimos seis meses</p>
+          </div>
+
+          <div class="empty-chart" *ngIf="totalRealizadas === 0">
+            Cuando completes experiencias, aquí podrás ver
+            cómo evoluciona tu actividad mensual.
+          </div>
+
+          <div
+            class="monthly-chart"
+            *ngIf="experienciasPorMes.length > 0">
+
+            <div
+              class="month-column"
+              *ngFor="let mes of experienciasPorMes">
+
+              <span class="month-value">{{ mes.total }}</span>
+
+              <div class="bar-container">
+                <div
+                  class="month-bar"
+                  [style.height.%]="obtenerAlturaBarra(mes.porcentaje)">
+                </div>
+              </div>
+
+              <span class="month-label">{{ mes.nombre }}</span>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+    </div>
+
+  </main>
+
+</div>

@@ -1,20 +1,4 @@
 
-/*const express = require('express');
-
-const app = express();
-const PORT = 3000;
-
-app.use(express.json());
-
-app.get('/', (req, res) => {
-  res.json({
-    mensaje: 'API de Huella funcionando correctamente'
-  });
-});
-
-app.listen(PORT, () => {
-  console.log(`Servidor de Huella escuchando en http://localhost:${PORT}`);
-});*/
 require('dotenv').config();
 
 const express = require('express');
@@ -23,8 +7,11 @@ const cors = require('cors');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const verificarToken = require('./middleware/auth');
+const verificarTokenOpcional = require('./middleware/authOpcional');
 const verificarRol = require('./middleware/verificarRol');
 const verificarPropietario = require('./middleware/verificarPropietario');
+const subirImagen = require('./config/multer');
+const path = require('path');
 
 const app = express();
 const PORT = 3000;
@@ -32,6 +19,8 @@ const PORT = 3000;
 app.use(cors());
 // Permite recibir datos en formato JSON
 app.use(express.json());
+// Permite acceder a las imágenes almacenadas en uploads
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // Ruta inicial para comprobar que la API funciona
 app.get('/', (req, res) => {
@@ -83,116 +72,808 @@ app.get('/api/health/db', async (req, res) => {
 });
 
 
-// Obtener todas las experiencias con su usuario y sus fotografías
-app.get('/api/experiencias', async (req, res) => {
-  try {
-    const consulta = `
-      SELECT
-        e.id,
-        e.usuario_id,
-        e.titulo,
-        e.descripcion,
-        e.ubicacion,
-        e.latitud,
-        e.longitud,
-        e.estado,
-        e.fecha_experiencia,
-        e.fecha_creacion,
-        u.nombre AS usuario_nombre,
-        COALESCE(
-          (
-            SELECT json_agg(
-              json_build_object(
-                'id', f.id,
-                'url', f.url,
-                'descripcion', f.descripcion,
-                'fecha_creacion', f.fecha_creacion
+// Obtener experiencias públicas y las privadas del usuario autenticado
+app.get(
+  '/api/experiencias',
+  verificarTokenOpcional,
+  async (req, res) => {
+    try {
+      const consulta = `
+        SELECT
+          e.id,
+          e.usuario_id,
+          e.titulo,
+          e.descripcion,
+          e.ubicacion,
+          e.categoria,
+          e.visibilidad,
+          e.latitud,
+          e.longitud,
+          e.estado,
+          e.fecha_experiencia,
+          e.fecha_creacion,
+          u.nombre AS usuario_nombre,
+          COALESCE(
+            (
+              SELECT json_agg(
+                json_build_object(
+                  'id', f.id,
+                  'url', f.url,
+                  'descripcion', f.descripcion,
+                  'fecha_creacion', f.fecha_creacion,
+                  'es_portada', f.es_portada
+                )
+                ORDER BY f.es_portada DESC, f.fecha_creacion
               )
-              ORDER BY f.fecha_creacion
-            )
-            FROM fotos f
-            WHERE f.experiencia_id = e.id
-          ),
-          '[]'::json
-        ) AS fotos
-      FROM experiencias e
-      INNER JOIN usuarios u ON e.usuario_id = u.id
-      ORDER BY e.fecha_creacion DESC;
-    `;
+              FROM fotos f
+              WHERE f.experiencia_id = e.id
+            ),
+            '[]'::json
+          ) AS fotos
+        FROM experiencias e
+        INNER JOIN usuarios u ON e.usuario_id = u.id
+        WHERE
+          e.visibilidad = 'publica'
+          OR e.usuario_id = $1
+        ORDER BY e.fecha_creacion DESC;
+      `;
 
-    const resultado = await pool.query(consulta);
+      const resultado = await pool.query(consulta, [
+        req.usuario ? req.usuario.id : null
+      ]);
 
-    res.json({
-      total: resultado.rowCount,
-      experiencias: resultado.rows
-    });
+      return res.json({
+        total: resultado.rowCount,
+        experiencias: resultado.rows
+      });
 
-  } catch (error) {
-    console.error('Error al consultar experiencias:', error.message);
+    } catch (error) {
+      console.error('Error al consultar experiencias:', error.message);
 
-    res.status(500).json({
-      mensaje: 'Error al obtener las experiencias'
-    });
-  }
-});
-
-
-// Crear una nueva experiencia (requiere autenticación)
-/*app.post('/api/experiencias', verificarToken, async (req, res) => {
-  try {
-    const {
-      titulo,
-      descripcion,
-      ubicacion,
-      latitud,
-      longitud,
-      estado,
-      fecha_experiencia
-    } = req.body;
-
-    // Comprobar que el título está presente
-    if (typeof titulo !== 'string' || !titulo.trim()) {
-      return res.status(400).json({
-        mensaje: 'El título de la experiencia es obligatorio.'
+      return res.status(500).json({
+        mensaje: 'Error al obtener las experiencias'
       });
     }
-
-    // Obtener el identificador del usuario desde el token JWT
-    const usuarioId = req.usuario.id;
-
-    // Guardar la experiencia en PostgreSQL
-    const resultado = await pool.query(
-      `INSERT INTO experiencias
-       (usuario_id, titulo, descripcion, ubicacion,
-        latitud, longitud, estado, fecha_experiencia)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-       RETURNING *`,
-      [
-        usuarioId,
-        titulo.trim(),
-        descripcion || null,
-        ubicacion || null,
-        latitud ?? null,
-        longitud ?? null,
-        estado || 'guardada',
-        fecha_experiencia || null
-      ]
-    );
-
-    // Devolver la experiencia creada
-    res.status(201).json({
-      mensaje: 'Experiencia creada correctamente.',
-      experiencia: resultado.rows[0]
-    });
-
-  } catch (error) {
-    console.error('Error al crear experiencia:', error.message);
-
-    res.status(500).json({
-      mensaje: 'No se ha podido crear la experiencia.'
-    });
   }
-});*/
+);
+
+// Obtener únicamente las experiencias creadas por el usuario autenticado
+app.get(
+  '/api/experiencias/mis-experiencias',
+  verificarToken,
+  async (req, res) => {
+    try {
+      const consulta = `
+        SELECT
+          e.id,
+          e.usuario_id,
+          e.titulo,
+          e.descripcion,
+          e.ubicacion,
+          e.categoria,
+          e.visibilidad,
+          e.latitud,
+          e.longitud,
+          e.estado,
+          e.fecha_experiencia,
+          e.fecha_creacion,
+          u.nombre AS usuario_nombre,
+          COALESCE(
+            (
+              SELECT json_agg(
+                json_build_object(
+                  'id', f.id,
+                  'url', f.url,
+                  'descripcion', f.descripcion,
+                  'fecha_creacion', f.fecha_creacion,
+                  'es_portada', f.es_portada
+                )
+                ORDER BY f.es_portada DESC, f.fecha_creacion
+              )
+              FROM fotos f
+              WHERE f.experiencia_id = e.id
+            ),
+            '[]'::json
+          ) AS fotos
+        FROM experiencias e
+        INNER JOIN usuarios u ON e.usuario_id = u.id
+        WHERE e.usuario_id = $1
+        ORDER BY e.fecha_creacion DESC;
+      `;
+
+      const resultado = await pool.query(consulta, [
+        req.usuario.id
+      ]);
+
+      return res.json({
+        total: resultado.rowCount,
+        experiencias: resultado.rows
+      });
+
+    } catch (error) {
+      console.error(
+        'Error al consultar mis experiencias:',
+        error.message
+      );
+
+      return res.status(500).json({
+        mensaje: 'Error al obtener tus experiencias'
+      });
+    }
+  }
+);
+
+// ============================================
+// COLECCIONES
+// ============================================
+
+// Obtener las colecciones del usuario autenticado
+app.get(
+  '/api/colecciones',
+  verificarToken,
+  async (req, res) => {
+    try {
+      const consulta = `
+        SELECT
+          c.id,
+          c.usuario_id,
+          c.nombre,
+          c.descripcion,
+          c.fecha_creacion,
+          COUNT(ce.experiencia_id)::INTEGER AS total_experiencias
+        FROM public.colecciones c
+        LEFT JOIN public.coleccion_experiencias ce
+          ON ce.coleccion_id = c.id
+        WHERE c.usuario_id = $1
+        GROUP BY c.id
+        ORDER BY c.fecha_creacion DESC;
+      `;
+
+      const resultado = await pool.query(consulta, [
+        req.usuario.id
+      ]);
+
+      return res.json({
+        total: resultado.rowCount,
+        colecciones: resultado.rows
+      });
+
+    } catch (error) {
+      console.error(
+        'Error al obtener colecciones:',
+        error.message
+      );
+
+      return res.status(500).json({
+        mensaje: 'Error al obtener tus colecciones'
+      });
+    }
+  }
+);
+
+
+// Crear una nueva colección
+app.post(
+  '/api/colecciones',
+  verificarToken,
+  async (req, res) => {
+    try {
+      const { nombre, descripcion } = req.body;
+
+      // Comprobar que el nombre no esté vacío
+      if (!nombre || !nombre.trim()) {
+        return res.status(400).json({
+          mensaje: 'El nombre de la colección es obligatorio'
+        });
+      }
+
+      // Comprobar la longitud del nombre
+      if (nombre.trim().length > 100) {
+        return res.status(400).json({
+          mensaje: 'El nombre no puede superar los 100 caracteres'
+        });
+      }
+
+      // Comprobar la longitud de la descripción
+      if (descripcion && descripcion.length > 500) {
+        return res.status(400).json({
+          mensaje: 'La descripción no puede superar los 500 caracteres'
+        });
+      }
+
+      const consulta = `
+        INSERT INTO public.colecciones (
+          usuario_id,
+          nombre,
+          descripcion
+        )
+        VALUES ($1, $2, $3)
+        RETURNING *;
+      `;
+
+      const resultado = await pool.query(consulta, [
+        req.usuario.id,
+        nombre.trim(),
+        descripcion ? descripcion.trim() : null
+      ]);
+
+      return res.status(201).json({
+        mensaje: 'Colección creada correctamente',
+        coleccion: resultado.rows[0]
+      });
+
+    } catch (error) {
+
+      // Evitar nombres duplicados para un mismo usuario
+      if (error.code === '23505') {
+        return res.status(409).json({
+          mensaje: 'Ya tienes una colección con ese nombre'
+        });
+      }
+
+      console.error(
+        'Error al crear colección:',
+        error.message
+      );
+
+      return res.status(500).json({
+        mensaje: 'Error al crear la colección'
+      });
+    }
+  }
+);
+// Añadir una experiencia a una colección
+app.post(
+  '/api/colecciones/:id/experiencias',
+  verificarToken,
+  async (req, res) => {
+    try {
+      const coleccionId = parseInt(req.params.id, 10);
+      const { experiencia_id } = req.body;
+
+      // Validar el identificador de la colección
+      if (!Number.isInteger(coleccionId) || coleccionId <= 0) {
+        return res.status(400).json({
+          mensaje: 'El identificador de la colección no es válido'
+        });
+      }
+
+      // Validar el identificador de la experiencia
+      const experienciaId = Number(experiencia_id);
+
+      if (!Number.isInteger(experienciaId) || experienciaId <= 0) {
+        return res.status(400).json({
+          mensaje: 'El identificador de la experiencia no es válido'
+        });
+      }
+
+      // Comprobar que la colección pertenece al usuario
+      const consultaColeccion = await pool.query(
+        `SELECT id
+         FROM public.colecciones
+         WHERE id = $1 AND usuario_id = $2`,
+        [coleccionId, req.usuario.id]
+      );
+
+      if (consultaColeccion.rowCount === 0) {
+        return res.status(404).json({
+          mensaje: 'La colección no existe'
+        });
+      }
+
+      // Comprobar que la experiencia existe y es accesible
+      const consultaExperiencia = await pool.query(
+        `SELECT id
+         FROM public.experiencias
+         WHERE id = $1
+         AND (visibilidad = 'publica' OR usuario_id = $2)`,
+        [experienciaId, req.usuario.id]
+      );
+
+      if (consultaExperiencia.rowCount === 0) {
+        return res.status(404).json({
+          mensaje: 'La experiencia no existe o no tienes acceso a ella'
+        });
+      }
+
+      // Añadir la relación entre colección y experiencia
+      const resultado = await pool.query(
+        `INSERT INTO public.coleccion_experiencias (
+           coleccion_id,
+           experiencia_id
+         )
+         VALUES ($1, $2)
+         ON CONFLICT (coleccion_id, experiencia_id) DO NOTHING
+         RETURNING *`,
+        [coleccionId, experienciaId]
+      );
+
+      if (resultado.rowCount === 0) {
+        return res.status(409).json({
+          mensaje: 'Esta experiencia ya está en la colección'
+        });
+      }
+
+      return res.status(201).json({
+        mensaje: 'Experiencia añadida a la colección correctamente',
+        relacion: resultado.rows[0]
+      });
+
+    } catch (error) {
+      console.error(
+        'Error al añadir experiencia a la colección:',
+        error.message
+      );
+
+      return res.status(500).json({
+        mensaje: 'Error al añadir la experiencia a la colección'
+      });
+    }
+  }
+);
+// Quitar una experiencia de una colección
+app.delete(
+  '/api/colecciones/:id/experiencias/:experienciaId',
+  verificarToken,
+  async (req, res) => {
+    try {
+      const coleccionId = parseInt(req.params.id, 10);
+      const experienciaId = parseInt(req.params.experienciaId, 10);
+
+      // Validar identificadores
+      if (
+        !Number.isInteger(coleccionId) ||
+        coleccionId <= 0 ||
+        !Number.isInteger(experienciaId) ||
+        experienciaId <= 0
+      ) {
+        return res.status(400).json({
+          mensaje: 'Los identificadores no son válidos'
+        });
+      }
+
+      // Comprobar que la colección pertenece al usuario
+      const consultaColeccion = await pool.query(
+        `SELECT id
+         FROM public.colecciones
+         WHERE id = $1 AND usuario_id = $2`,
+        [coleccionId, req.usuario.id]
+      );
+
+      if (consultaColeccion.rowCount === 0) {
+        return res.status(404).json({
+          mensaje: 'La colección no existe'
+        });
+      }
+
+      // Eliminar únicamente la relación
+      const resultado = await pool.query(
+        `DELETE FROM public.coleccion_experiencias
+         WHERE coleccion_id = $1
+         AND experiencia_id = $2
+         RETURNING *`,
+        [coleccionId, experienciaId]
+      );
+
+      if (resultado.rowCount === 0) {
+        return res.status(404).json({
+          mensaje: 'La experiencia no está en esta colección'
+        });
+      }
+
+      return res.status(200).json({
+        mensaje: 'Experiencia quitada de la colección correctamente'
+      });
+
+    } catch (error) {
+      console.error(
+        'Error al quitar experiencia de la colección:',
+        error.message
+      );
+
+      return res.status(500).json({
+        mensaje: 'Error al quitar la experiencia de la colección'
+      });
+    }
+  }
+);
+// Obtener el detalle de una colección y sus experiencias
+app.get(
+  '/api/colecciones/:id',
+  verificarToken,
+  async (req, res) => {
+    try {
+      const coleccionId = parseInt(req.params.id, 10);
+
+      if (!Number.isInteger(coleccionId) || coleccionId <= 0) {
+        return res.status(400).json({
+          mensaje: 'El identificador de la colección no es válido'
+        });
+      }
+
+      // Comprobar que la colección pertenece al usuario
+      const consultaColeccion = await pool.query(
+        `SELECT id, usuario_id, nombre, descripcion, fecha_creacion
+         FROM public.colecciones
+         WHERE id = $1 AND usuario_id = $2`,
+        [coleccionId, req.usuario.id]
+      );
+
+      if (consultaColeccion.rowCount === 0) {
+        return res.status(404).json({
+          mensaje: 'La colección no existe'
+        });
+      }
+
+      // Obtener las experiencias de la colección
+      const consultaExperiencias = await pool.query(
+        `SELECT
+          e.*,
+          u.nombre AS usuario_nombre,
+          ce.fecha_agregada,
+          COALESCE(
+            (
+              SELECT json_agg(
+                json_build_object(
+                  'id', f.id,
+                  'url', f.url,
+                  'descripcion', f.descripcion,
+                  'fecha_creacion', f.fecha_creacion,
+                  'es_portada', f.es_portada
+                )
+                ORDER BY f.es_portada DESC, f.fecha_creacion
+              )
+              FROM public.fotos f
+              WHERE f.experiencia_id = e.id
+            ),
+            '[]'::json
+          ) AS fotos
+        FROM public.coleccion_experiencias ce
+        INNER JOIN public.experiencias e
+          ON e.id = ce.experiencia_id
+        INNER JOIN public.usuarios u
+          ON u.id = e.usuario_id
+        WHERE ce.coleccion_id = $1
+          AND (
+            e.visibilidad = 'publica'
+            OR e.usuario_id = $2
+          )
+        ORDER BY ce.fecha_agregada DESC`,
+        [coleccionId, req.usuario.id]
+      );
+
+      return res.json({
+        coleccion: consultaColeccion.rows[0],
+        total: consultaExperiencias.rowCount,
+        experiencias: consultaExperiencias.rows
+      });
+
+    } catch (error) {
+      console.error(
+        'Error al obtener el detalle de la colección:',
+        error.message
+      );
+
+      return res.status(500).json({
+        mensaje: 'Error al obtener la colección'
+      });
+    }
+  }
+);
+// Eliminar una colección
+app.delete(
+  '/api/colecciones/:id',
+  verificarToken,
+  async (req, res) => {
+    try {
+      const coleccionId = parseInt(req.params.id, 10);
+
+      if (!Number.isInteger(coleccionId) || coleccionId <= 0) {
+        return res.status(400).json({
+          mensaje: 'El identificador de la colección no es válido'
+        });
+      }
+
+      const resultado = await pool.query(
+        `DELETE FROM public.colecciones
+         WHERE id = $1 AND usuario_id = $2
+         RETURNING *`,
+        [coleccionId, req.usuario.id]
+      );
+
+      if (resultado.rowCount === 0) {
+        return res.status(404).json({
+          mensaje: 'La colección no existe'
+        });
+      }
+
+      return res.status(200).json({
+        mensaje: 'Colección eliminada correctamente'
+      });
+
+    } catch (error) {
+      console.error(
+        'Error al eliminar colección:',
+        error.message
+      );
+
+      return res.status(500).json({
+        mensaje: 'Error al eliminar la colección'
+      });
+    }
+  }
+);
+
+// Obtener las experiencias planificadas del usuario autenticado
+app.get(
+  '/api/experiencias/planificadas',
+  verificarToken,
+  async (req, res) => {
+    try {
+      // Obtener el identificador del usuario autenticado
+      const usuarioId = req.usuario.id;
+
+      // Consultar sus experiencias planificadas
+      const resultado = await pool.query(
+        `SELECT
+            e.*,
+            ep.fecha_planificacion,
+            TO_CHAR(ep.fecha_prevista, 'YYYY-MM-DD') AS fecha_prevista,
+            u.nombre AS usuario_nombre,
+            (
+              SELECT json_agg(f)
+              FROM (
+                SELECT
+                  id,
+                  url,
+                  descripcion,
+                  fecha_creacion,
+                  es_portada
+                FROM public.fotos
+                WHERE experiencia_id = e.id
+                ORDER BY es_portada DESC, fecha_creacion ASC
+              ) f
+            ) AS fotos
+         FROM public.experiencias_planificadas ep
+         INNER JOIN public.experiencias e
+            ON e.id = ep.experiencia_id
+         INNER JOIN public.usuarios u
+            ON u.id = e.usuario_id
+         WHERE ep.usuario_id = $1
+         ORDER BY ep.fecha_prevista ASC`,
+        [usuarioId]
+      );
+
+      return res.status(200).json({
+        experiencias: resultado.rows
+      });
+
+    } catch (error) {
+      console.error(
+        'Error al obtener experiencias planificadas:',
+        error.message
+      );
+
+      return res.status(500).json({
+        mensaje: 'No se han podido obtener las experiencias planificadas.'
+      });
+    }
+  }
+);
+// Actualizar la fecha prevista de una experiencia planificada
+app.put(
+  '/api/experiencias/:id/planificar',
+  verificarToken,
+  async (req, res) => {
+    try {
+      const usuarioId = req.usuario.id;
+      const experienciaId = Number(req.params.id);
+      const { fecha_prevista } = req.body;
+
+      // Comprobar que el identificador es válido
+      if (!Number.isInteger(experienciaId) || experienciaId <= 0) {
+        return res.status(400).json({
+          mensaje: 'El identificador de la experiencia no es válido.'
+        });
+      }
+
+      // Comprobar que se ha enviado una fecha
+      if (
+        typeof fecha_prevista !== 'string' ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(fecha_prevista)
+      ) {
+        return res.status(400).json({
+          mensaje: 'Debes indicar una fecha válida.'
+        });
+      }
+
+      // Comprobar que la fecha existe realmente en el calendario
+      const fechaComprobacion = new Date(`${fecha_prevista}T00:00:00.000Z`);
+
+      if (
+        Number.isNaN(fechaComprobacion.getTime()) ||
+        fechaComprobacion.toISOString().slice(0, 10) !== fecha_prevista
+      ) {
+        return res.status(400).json({
+          mensaje: 'La fecha indicada no es válida.'
+        });
+      }
+
+      // Actualizar únicamente si la experiencia está planificada
+      // por el usuario autenticado
+      const resultado = await pool.query(
+        `UPDATE public.experiencias_planificadas
+         SET fecha_prevista = $1
+         WHERE usuario_id = $2
+           AND experiencia_id = $3
+         RETURNING *`,
+        [fecha_prevista, usuarioId, experienciaId]
+      );
+
+      if (resultado.rows.length === 0) {
+        return res.status(404).json({
+          mensaje: 'Esta experiencia no está en tu lista de planificadas.'
+        });
+      }
+
+      return res.status(200).json({
+        mensaje: 'La fecha prevista se ha actualizado correctamente.',
+        planificacion: resultado.rows[0]
+      });
+
+    } catch (error) {
+      console.error(
+        'Error al actualizar la fecha prevista:',
+        error.message
+      );
+
+      return res.status(500).json({
+        mensaje: 'No se ha podido actualizar la fecha prevista.'
+      });
+    }
+  }
+);
+
+// Obtener las experiencias guardadas por el usuario autenticado
+app.get(
+  '/api/experiencias/guardadas',
+  verificarToken,
+  async (req, res) => {
+    try {
+      // Obtener el identificador del usuario desde el token
+      const usuarioId = req.usuario.id;
+
+      // Consultar las experiencias guardadas y sus fotografías
+      const resultado = await pool.query(
+        `SELECT
+            e.*,
+            u.nombre AS usuario_nombre,
+            eg.fecha_guardado,
+            COALESCE(
+              (
+                SELECT json_agg(foto ORDER BY foto.es_portada DESC, foto.fecha_creacion ASC)
+                FROM public.fotos foto
+                WHERE foto.experiencia_id = e.id
+              ),
+              '[]'::json
+            ) AS fotos
+         FROM public.experiencias_guardadas eg
+         INNER JOIN public.experiencias e
+            ON e.id = eg.experiencia_id
+         INNER JOIN public.usuarios u
+            ON u.id = e.usuario_id
+         WHERE eg.usuario_id = $1
+         ORDER BY eg.fecha_guardado DESC`,
+        [usuarioId]
+      );
+
+      return res.status(200).json({
+        experiencias: resultado.rows
+      });
+
+    } catch (error) {
+      console.error('Error al obtener experiencias guardadas:', error.message);
+
+      return res.status(500).json({
+        mensaje: 'No se han podido obtener las experiencias guardadas.'
+      });
+    }
+  }
+);
+
+
+
+// Obtener el detalle de una experiencia concreta
+app.get(
+  '/api/experiencias/:id',
+  verificarTokenOpcional,
+  async (req, res) => {
+    try {
+
+      const id = Number(req.params.id);
+
+      // Comprobar que el identificador es válido
+      if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({
+          mensaje: 'El identificador de la experiencia no es válido.'
+        });
+      }
+
+      const consulta = `
+        SELECT
+          e.id,
+          e.usuario_id,
+          e.titulo,
+          e.descripcion,
+          e.ubicacion,
+          e.categoria,
+          e.visibilidad,
+          e.latitud,
+          e.longitud,
+          e.estado,
+          e.fecha_experiencia,
+          e.fecha_creacion,
+          -- Comprobar si el usuario autenticado ya ha guardado esta experiencia
+          EXISTS (
+            SELECT 1
+            FROM public.experiencias_guardadas eg
+            WHERE eg.experiencia_id = e.id
+                AND eg.usuario_id = $2
+          ) AS guardada,
+          u.nombre AS usuario_nombre,
+          COALESCE(
+            (
+              SELECT json_agg(
+                json_build_object(
+                  'id', f.id,
+                  'url', f.url,
+                  'descripcion', f.descripcion,
+                  'fecha_creacion', f.fecha_creacion,
+                  'es_portada', f.es_portada
+                )
+                ORDER BY f.es_portada DESC, f.fecha_creacion
+              )
+              FROM fotos f
+              WHERE f.experiencia_id = e.id
+            ),
+            '[]'::json
+          ) AS fotos
+        FROM experiencias e
+        INNER JOIN usuarios u ON e.usuario_id = u.id
+        WHERE
+          e.id = $1
+          AND (
+            e.visibilidad = 'publica'
+            OR e.usuario_id = $2
+          );
+      `;
+
+      const resultado = await pool.query(consulta, [
+        id,
+        req.usuario ? req.usuario.id : null
+      ]);
+
+      // Si no existe o es privada de otro usuario, no se muestra
+      if (resultado.rows.length === 0) {
+        return res.status(404).json({
+          mensaje: 'La experiencia no existe o no tienes permiso para verla.'
+        });
+      }
+
+      return res.json({
+        experiencia: resultado.rows[0]
+      });
+
+    } catch (error) {
+      console.error('Error al obtener el detalle:', error.message);
+
+      return res.status(500).json({
+        mensaje: 'Error al obtener la experiencia.'
+      });
+    }
+  }
+);
+
 
 // Crear una nueva experiencia (requiere autenticación)
 app.post('/api/experiencias', verificarToken, async (req, res) => {
@@ -265,6 +946,283 @@ app.post('/api/experiencias', verificarToken, async (req, res) => {
 });
 
 
+// Guardar una experiencia pública de otro usuario
+app.post(
+  '/api/experiencias/:id/guardar',
+  verificarToken,
+  async (req, res) => {
+    try {
+      // Obtener y validar el identificador de la experiencia
+      const experienciaId = Number(req.params.id);
+
+      if (!Number.isInteger(experienciaId) || experienciaId <= 0) {
+        return res.status(400).json({
+          mensaje: 'El identificador de la experiencia no es válido.'
+        });
+      }
+
+      // Obtener el usuario autenticado desde el token
+      const usuarioId = req.usuario.id;
+
+      // Comprobar que la experiencia existe
+      const resultadoExperiencia = await pool.query(
+        `SELECT id, usuario_id, visibilidad
+         FROM public.experiencias
+         WHERE id = $1`,
+        [experienciaId]
+      );
+
+      if (resultadoExperiencia.rowCount === 0) {
+        return res.status(404).json({
+          mensaje: 'La experiencia no existe.'
+        });
+      }
+
+      const experiencia = resultadoExperiencia.rows[0];
+
+      // No permitir guardar experiencias propias
+      if (experiencia.usuario_id === usuarioId) {
+        return res.status(400).json({
+          mensaje: 'No puedes guardar tu propia experiencia.'
+        });
+      }
+
+      // Solo se pueden guardar experiencias públicas
+      if (experiencia.visibilidad !== 'publica') {
+        return res.status(404).json({
+          mensaje: 'La experiencia no está disponible para guardar.'
+        });
+      }
+
+      // Registrar la experiencia guardada
+      const resultado = await pool.query(
+        `INSERT INTO public.experiencias_guardadas
+          (usuario_id, experiencia_id)
+         VALUES ($1, $2)
+         ON CONFLICT (usuario_id, experiencia_id) DO NOTHING
+         RETURNING *`,
+        [usuarioId, experienciaId]
+      );
+
+      // Comprobar si ya estaba guardada
+      if (resultado.rowCount === 0) {
+        return res.status(409).json({
+          mensaje: 'Ya has guardado esta experiencia.'
+        });
+      }
+
+      return res.status(201).json({
+        mensaje: 'Experiencia guardada correctamente.',
+        guardado: resultado.rows[0]
+      });
+
+    } catch (error) {
+      console.error('Error al guardar experiencia:', error.message);
+
+      return res.status(500).json({
+        mensaje: 'No se ha podido guardar la experiencia.'
+      });
+    }
+  }
+);
+// Quitar una experiencia de la lista de guardadas
+app.delete('/api/experiencias/:id/guardar', verificarToken, async (req, res) => {
+    try {
+        const experienciaId = parseInt(req.params.id, 10);
+        const usuarioId = req.usuario.id;
+
+        // Comprobar que el ID sea válido
+        if (!Number.isInteger(experienciaId) || experienciaId <= 0) {
+            return res.status(400).json({
+                mensaje: 'El identificador de la experiencia no es válido.'
+            });
+        }
+
+        // Eliminar la relación entre el usuario y la experiencia guardada
+        const resultado = await pool.query(
+            `DELETE FROM public.experiencias_guardadas
+             WHERE usuario_id = $1 AND experiencia_id = $2
+             RETURNING *`,
+            [usuarioId, experienciaId]
+        );
+
+        if (resultado.rowCount === 0) {
+            return res.status(404).json({
+                mensaje: 'Esta experiencia no está en tu lista de guardadas.'
+            });
+        }
+
+        return res.status(200).json({
+            mensaje: 'La experiencia se ha quitado de tus guardadas.'
+        });
+
+    } catch (error) {
+        console.error('Error al quitar experiencia de guardadas:', error);
+
+        return res.status(500).json({
+            mensaje: 'Error al quitar la experiencia de guardadas.'
+        });
+    }
+});
+
+
+
+// Planificar una experiencia
+app.post(
+  '/api/experiencias/:id/planificar',
+  verificarToken,
+  async (req, res) => {
+    try {
+      // Obtener y validar el identificador de la experiencia
+      const experienciaId = Number(req.params.id);
+
+      if (!Number.isInteger(experienciaId) || experienciaId <= 0) {
+        return res.status(400).json({
+          mensaje: 'El identificador de la experiencia no es válido.'
+        });
+      }
+
+      // Obtener y validar la fecha prevista
+      const { fecha_prevista } = req.body;
+
+      if (
+        typeof fecha_prevista !== 'string' ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(fecha_prevista)
+      ) {
+        return res.status(400).json({
+          mensaje: 'Debes indicar una fecha prevista válida.'
+        });
+      }
+
+      // Comprobar que la fecha existe realmente en el calendario
+      const fechaComprobada = new Date(`${fecha_prevista}T00:00:00Z`);
+
+      if (
+        Number.isNaN(fechaComprobada.getTime()) ||
+        fechaComprobada.toISOString().slice(0, 10) !== fecha_prevista
+      ) {
+        return res.status(400).json({
+          mensaje: 'La fecha prevista no es válida.'
+        });
+      }
+
+      // Obtener el usuario autenticado desde el token
+      const usuarioId = req.usuario.id;
+
+      // Comprobar que la experiencia existe y que el usuario puede verla
+      const resultadoExperiencia = await pool.query(
+        `SELECT id
+         FROM public.experiencias
+         WHERE id = $1
+           AND (
+             visibilidad = 'publica'
+             OR usuario_id = $2
+           )`,
+        [experienciaId, usuarioId]
+      );
+
+      if (resultadoExperiencia.rowCount === 0) {
+        return res.status(404).json({
+          mensaje: 'La experiencia no existe o no tienes permiso para planificarla.'
+        });
+      }
+
+      // Registrar la experiencia planificada con su fecha prevista
+      const resultado = await pool.query(
+        `INSERT INTO public.experiencias_planificadas
+          (usuario_id, experiencia_id, fecha_prevista)
+         VALUES ($1, $2, $3)
+         ON CONFLICT (usuario_id, experiencia_id) DO NOTHING
+         RETURNING *`,
+        [usuarioId, experienciaId, fecha_prevista]
+      );
+
+      // Comprobar si ya estaba planificada
+      if (resultado.rowCount === 0) {
+        return res.status(409).json({
+          mensaje: 'Ya tienes esta experiencia planificada.'
+        });
+      }
+
+      return res.status(201).json({
+        mensaje: 'Experiencia planificada correctamente.',
+        planificacion: resultado.rows[0]
+      });
+
+    } catch (error) {
+      console.error('Error al planificar experiencia:', error.message);
+
+      return res.status(500).json({
+        mensaje: 'No se ha podido planificar la experiencia.'
+      });
+    }
+  }
+);
+
+
+// Subir una imagen asociada a una experiencia
+app.post(
+  '/api/experiencias/:id/fotos',
+  verificarToken,
+  verificarPropietario,
+  subirImagen.single('imagen'),
+  async (req, res) => {
+
+    try {
+
+      // Comprobar que se ha enviado una imagen
+      if (!req.file) {
+        return res.status(400).json({
+          mensaje: 'Debes seleccionar una imagen.'
+        });
+      }
+
+      // Comprobar si la experiencia ya tiene una foto
+      const resultadoFotos = await pool.query(
+        `SELECT COUNT(*) AS total
+         FROM public.fotos
+         WHERE experiencia_id = $1`,
+        [req.params.id]
+      );
+
+      // La primera imagen será la portada
+      const esPortada = Number(resultadoFotos.rows[0].total) === 0;
+
+      // Construir la ruta de acceso a la imagen
+      const urlImagen = `/uploads/${req.file.filename}`;
+
+      // Guardar los datos de la imagen en PostgreSQL
+      const resultado = await pool.query(
+        `INSERT INTO public.fotos
+          (experiencia_id, url, descripcion, es_portada)
+         VALUES ($1, $2, $3, $4)
+         RETURNING *`,
+        [
+          req.params.id,
+          urlImagen,
+          req.body.descripcion || null,
+          esPortada
+        ]
+      );
+
+      return res.status(201).json({
+        mensaje: 'Imagen subida correctamente.',
+        foto: resultado.rows[0]
+      });
+
+    } catch (error) {
+
+      console.error('Error al subir la imagen:', error);
+
+      return res.status(500).json({
+        mensaje: 'No se ha podido guardar la imagen.'
+      });
+
+    }
+
+  }
+);
+
 
 // Ruta de prueba para comprobar la propiedad de una experiencia
 app.get(
@@ -281,7 +1239,7 @@ app.get(
 
 
 // Modificar una experiencia (requiere autenticación y ser propietario)
-app.put(
+/*app.put(
   '/api/experiencias/:id',
   verificarToken,
   verificarPropietario,
@@ -343,11 +1301,93 @@ app.put(
       });
     }
   }
+);*/
+
+// Modificar una experiencia (requiere autenticación y ser propietario)
+app.put(
+  '/api/experiencias/:id',
+  verificarToken,
+  verificarPropietario,
+  async (req, res) => {
+    try {
+      // Obtener los datos que se quieren modificar.
+      const {
+        titulo,
+        descripcion,
+        ubicacion,
+        latitud,
+        longitud,
+        estado,
+        fecha_experiencia,
+        categoria,
+        visibilidad
+      } = req.body;
+
+      // Comprobar que el título está presente y es válido.
+      if (typeof titulo !== 'string' || !titulo.trim()) {
+        return res.status(400).json({
+          mensaje: 'El título de la experiencia es obligatorio.'
+        });
+      }
+
+      // Comprobar que la visibilidad es válida.
+      if (
+        visibilidad !== undefined &&
+        !['publica', 'privada'].includes(visibilidad)
+      ) {
+        return res.status(400).json({
+          mensaje: 'La visibilidad debe ser pública o privada.'
+        });
+      }
+
+      // Actualizar la experiencia en PostgreSQL.
+      const resultado = await pool.query(
+        `UPDATE experiencias
+         SET titulo = $1,
+             descripcion = $2,
+             ubicacion = $3,
+             latitud = $4,
+             longitud = $5,
+             estado = $6,
+             fecha_experiencia = $7,
+             categoria = $8,
+             visibilidad = $9
+         WHERE id = $10
+         RETURNING *`,
+        [
+          titulo.trim(),
+          descripcion || null,
+          ubicacion || null,
+          latitud ?? null,
+          longitud ?? null,
+          estado || 'guardada',
+          fecha_experiencia || null,
+          categoria || null,
+          visibilidad || 'privada',
+          Number(req.params.id)
+        ]
+      );
+
+      // Devolver la experiencia modificada.
+      return res.status(200).json({
+        mensaje: 'Experiencia modificada correctamente.',
+        experiencia: resultado.rows[0]
+      });
+
+    } catch (error) {
+      console.error('Error al modificar experiencia:', error.message);
+
+      return res.status(500).json({
+        mensaje: 'No se ha podido modificar la experiencia.'
+      });
+    }
+  }
 );
 
 
+
 // Eliminar una experiencia (requiere autenticación y ser propietario)
-app.delete(
+/*app.delete(
   '/api/experiencias/:id',
   verificarToken,
   verificarPropietario,
@@ -378,9 +1418,186 @@ app.delete(
       });
     }
   }
+);*/
+// Eliminar una experiencia (requiere autenticación y ser propietario)
+app.delete(
+  '/api/experiencias/:id',
+  verificarToken,
+  verificarPropietario,
+  async (req, res) => {
+    try {
+      // Obtener el identificador de la experiencia desde la URL.
+      const experienciaId = Number(req.params.id);
+
+      // Obtener las fotografías asociadas antes de eliminar la experiencia.
+      const resultadoFotos = await pool.query(
+        `SELECT url
+         FROM fotos
+         WHERE experiencia_id = $1`,
+        [experienciaId]
+      );
+
+      // Eliminar la experiencia de PostgreSQL.
+      // Las fotografías y las relaciones asociadas se eliminan en cascada.
+      const resultado = await pool.query(
+        `DELETE FROM experiencias
+         WHERE id = $1
+         RETURNING id, titulo`,
+        [experienciaId]
+      );
+
+      // Comprobar que realmente se ha eliminado.
+      if (resultado.rowCount === 0) {
+        return res.status(404).json({
+          mensaje: 'La experiencia no existe o ya ha sido eliminada.'
+        });
+      }
+
+      // Eliminar también los archivos físicos de las fotografías.
+      const fs = require('fs').promises;
+
+      for (const foto of resultadoFotos.rows) {
+        // Solo eliminamos archivos que estén dentro de /uploads/.
+        if (typeof foto.url === 'string' && foto.url.startsWith('/uploads/')) {
+          const nombreArchivo = path.basename(foto.url);
+          const rutaArchivo = path.join(__dirname, 'uploads', nombreArchivo);
+
+          try {
+            await fs.unlink(rutaArchivo);
+          } catch (errorArchivo) {
+            // Si el archivo ya no existe, no es necesario hacer nada.
+            if (errorArchivo.code !== 'ENOENT') {
+              console.error(
+                'No se ha podido eliminar una fotografía:',
+                errorArchivo.message
+              );
+            }
+          }
+        }
+      }
+
+      // Devolver una respuesta indicando que se ha eliminado.
+      return res.status(200).json({
+        mensaje: 'Experiencia eliminada correctamente.',
+        experiencia: resultado.rows[0]
+      });
+
+    } catch (error) {
+      console.error('Error al eliminar experiencia:', error.message);
+
+      return res.status(500).json({
+        mensaje: 'No se ha podido eliminar la experiencia.'
+      });
+    }
+  }
 );
 
 
+
+// ============================================
+// PERFIL DE USUARIO
+// ============================================
+
+// Obtener los datos del perfil del usuario autenticado
+app.get('/api/usuarios/perfil', verificarToken, async (req, res) => {
+  try {
+    const resultado = await pool.query(
+      `SELECT id, nombre, email, rol, fecha_creacion
+       FROM usuarios
+       WHERE id = $1`,
+      [req.usuario.id]
+    );
+
+    // Comprobar que el usuario existe
+    if (resultado.rowCount === 0) {
+      return res.status(404).json({
+        mensaje: 'No se ha encontrado el usuario.'
+      });
+    }
+
+    // Devolver los datos públicos del perfil
+    return res.status(200).json({
+      usuario: resultado.rows[0]
+    });
+
+  } catch (error) {
+    console.error('Error al obtener el perfil:', error.message);
+
+    return res.status(500).json({
+      mensaje: 'No se ha podido obtener el perfil.'
+    });
+  }
+});
+// ============================================
+// ACTUALIZAR PERFIL DE USUARIO
+// ============================================
+
+app.put('/api/usuarios/perfil', verificarToken, async (req, res) => {
+  try {
+    const { nombre, email } = req.body;
+
+    // Comprobar que los campos obligatorios están presentes
+    if (!nombre || !email) {
+      return res.status(400).json({
+        mensaje: 'El nombre y el correo electrónico son obligatorios.'
+      });
+    }
+
+    // Limpiar los valores recibidos
+    const nombreLimpio = nombre.trim();
+    const emailLimpio = email.trim().toLowerCase();
+
+    // Validar el nombre
+    if (nombreLimpio.length === 0 || nombreLimpio.length > 100) {
+      return res.status(400).json({
+        mensaje: 'El nombre debe tener entre 1 y 100 caracteres.'
+      });
+    }
+
+    // Validar el formato básico del correo electrónico
+    const formatoEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!formatoEmail.test(emailLimpio) || emailLimpio.length > 255) {
+      return res.status(400).json({
+        mensaje: 'Introduce un correo electrónico válido.'
+      });
+    }
+
+    // Actualizar únicamente los datos del usuario autenticado
+    const resultado = await pool.query(
+      `UPDATE usuarios
+       SET nombre = $1, email = $2
+       WHERE id = $3
+       RETURNING id, nombre, email, rol, fecha_creacion`,
+      [nombreLimpio, emailLimpio, req.usuario.id]
+    );
+
+    if (resultado.rowCount === 0) {
+      return res.status(404).json({
+        mensaje: 'No se ha encontrado el usuario.'
+      });
+    }
+
+    return res.status(200).json({
+      mensaje: 'Perfil actualizado correctamente.',
+      usuario: resultado.rows[0]
+    });
+
+  } catch (error) {
+    // Comprobar si el correo ya pertenece a otro usuario
+    if (error.code === '23505') {
+      return res.status(409).json({
+        mensaje: 'Este correo electrónico ya está registrado.'
+      });
+    }
+
+    console.error('Error al actualizar el perfil:', error.message);
+
+    return res.status(500).json({
+      mensaje: 'No se ha podido actualizar el perfil.'
+    });
+  }
+});
 
 
 // Registrar un nuevo usuario

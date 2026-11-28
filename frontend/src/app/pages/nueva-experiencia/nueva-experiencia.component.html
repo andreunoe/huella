@@ -12,7 +12,7 @@
 
     <form (ngSubmit)="crearExperiencia()">
 
-      <!-- Imagen -->
+      <!-- Imagen 
       <div class="campo">
         <label for="imagen">Imagen de portada</label>
         <input
@@ -23,6 +23,24 @@
           (change)="seleccionarImagen($event)"
         >
         <small>Selecciona una imagen para acompañar tu experiencia.</small>
+      </div>-->
+      <!-- Fotografías de la experiencia -->
+      <div class="campo">
+        <label for="imagenes">Fotografías de la experiencia</label>
+
+        <input
+          type="file"
+          id="imagenes"
+          name="imagenes"
+          accept="image/jpeg,image/png,image/webp,image/gif"
+          multiple
+          (change)="seleccionarFotos($event)"
+        >
+
+        <small>
+          Puedes seleccionar varias fotografías.
+          Máximo 10 MB por imagen.
+        </small>
       </div>
 
       <!-- Título -->

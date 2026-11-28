@@ -1,0 +1,100 @@
+
+<app-header></app-header>
+
+<div class="pagina-mi-huella">
+
+  <!-- Menú lateral de Mi Huella -->
+  <aside class="menu-lateral">
+    <h2>Mi Huella</h2>
+
+    <nav>
+      <a routerLink="/mi-perfil">Mi Perfil</a>
+      <a routerLink="/mis-experiencias">Mis Experiencias</a>
+      <a routerLink="/guardadas">Guardadas</a>
+      <a routerLink="/planificadas">Planificadas</a>
+      <a routerLink="/mis-colecciones" class="activo">Colecciones</a>
+      <a routerLink="/estadisticas">Estadísticas</a>
+      <a routerLink="/configuracion">Configuración</a>
+    </nav>
+  </aside>
+
+  <!-- Contenido principal -->
+  <main class="contenido">
+
+    <button class="boton-volver" (click)="volver()">
+      ← Volver a mis colecciones
+    </button>
+
+    <div *ngIf="cargando" class="mensaje-estado">
+      Cargando colección...
+    </div>
+
+    <div *ngIf="error" class="mensaje-error">
+      {{ error }}
+    </div>
+
+    <ng-container *ngIf="detalle && !cargando">
+
+      <header class="cabecera-coleccion">
+        <div>
+          <span class="etiqueta-seccion">MI HUELLA / COLECCIONES</span>
+          <h1>{{ detalle.coleccion.nombre }}</h1>
+
+          <p *ngIf="detalle.coleccion.descripcion">
+            {{ detalle.coleccion.descripcion }}
+          </p>
+
+          <p class="contador">
+            {{ detalle.total }}
+            {{ detalle.total === 1 ? 'experiencia' : 'experiencias' }}
+          </p>
+        </div>
+      </header>
+
+      <section class="lista-experiencias">
+
+        <div *ngIf="detalle.experiencias.length === 0"
+             class="mensaje-vacio">
+          <h2>Esta colección está vacía</h2>
+          <p>Añade experiencias para organizarlas aquí.</p>
+        </div>
+
+        <article
+          class="tarjeta-experiencia"
+          *ngFor="let experiencia of detalle.experiencias"
+          [routerLink]="['/experiencia', experiencia.id]">
+
+          <img
+            *ngIf="experiencia.fotos && experiencia.fotos.length > 0"
+            [src]="'http://localhost:3000' + experiencia.fotos[0].url"
+            [alt]="experiencia.titulo">
+
+          <div class="imagen-sin-foto"
+               *ngIf="!experiencia.fotos || experiencia.fotos.length === 0">
+            <span>Sin fotografía</span>
+          </div>
+
+          <div class="informacion-experiencia">
+            <span class="categoria" *ngIf="experiencia.categoria">
+              {{ experiencia.categoria }}
+            </span>
+
+            <h2>{{ experiencia.titulo }}</h2>
+
+            <p *ngIf="experiencia.ubicacion">
+              {{ experiencia.ubicacion }}
+            </p>
+
+            <span class="autor" *ngIf="experiencia.usuario_nombre">
+              Por {{ experiencia.usuario_nombre }}
+            </span>
+          </div>
+
+        </article>
+
+      </section>
+
+    </ng-container>
+
+  </main>
+</div>

@@ -1,0 +1,145 @@
+
+<app-header></app-header>
+
+<div class="pagina-mi-huella">
+
+  <!-- Menú lateral -->
+  <aside class="menu-lateral">
+    <h2>Mi Huella</h2>
+
+    <nav>
+      <a routerLink="/mi-perfil">Mi Perfil</a>
+      <a routerLink="/mis-experiencias">Mis Experiencias</a>
+      <a routerLink="/guardadas" class="activo">Guardadas</a>
+      <a routerLink="/planificadas">Planificadas</a>
+      <a routerLink="/mis-colecciones">Colecciones</a>
+      <a routerLink="/estadisticas">Estadísticas</a>
+      <a routerLink="/configuracion">Configuración</a>
+    </nav>
+  </aside>
+
+  <!-- Contenido principal -->
+  <main class="contenido-guardadas">
+
+    <div class="encabezado-pagina">
+      <span class="etiqueta-seccion">MI HUELLA</span>
+      <h1>Experiencias guardadas</h1>
+      <p>
+        Aquí encontrarás las experiencias que has guardado para descubrirlas
+        o realizarlas más adelante.
+      </p>
+    </div>
+
+    <!-- Buscador de experiencias guardadas -->
+    <div class="buscador-guardadas">
+        <span class="icono-buscador">⌕</span>
+        <input
+            type="text"
+            [(ngModel)]="textoBusqueda"
+            placeholder="Buscar por título, ubicación o categoría..."
+        >
+    </div>
+
+    <!-- Estado de carga -->
+    <div *ngIf="cargando" class="mensaje-estado">
+      Cargando tus experiencias guardadas...
+    </div>
+
+    <!-- Mensaje de error -->
+    <div *ngIf="!cargando && mensajeError" class="mensaje-error">
+      {{ mensajeError }}
+    </div>
+
+    <!-- Lista vacía -->
+    <div
+      *ngIf="!cargando && !mensajeError && experienciasFiltradas.length === 0 && !textoBusqueda"
+      class="estado-vacio"
+    >
+      <h2>Aún no has guardado ninguna experiencia</h2>
+      <p>
+        Explora las experiencias disponibles y guarda aquellas que te gustaría
+        descubrir.
+      </p>
+      <a routerLink="/inicio" class="boton-explorar">
+        Explorar experiencias
+      </a>
+    </div>
+
+    <div *ngIf="!cargando && !mensajeError && textoBusqueda && experienciasFiltradas.length === 0" class="estado-vacio">
+        <h2>No se han encontrado experiencias</h2>
+        <p>Prueba con otro título, ubicación o categoría.</p>
+    </div>
+
+    <!-- Experiencias guardadas -->
+    <div
+      *ngIf="!cargando && !mensajeError && experienciasFiltradas.length > 0"
+      class="rejilla-experiencias"
+    >
+
+      <article
+        class="tarjeta-experiencia"
+        *ngFor="let experiencia of experienciasFiltradas"
+      >
+
+        <!-- Fotografía -->
+        <div class="contenedor-foto">
+          <img
+            *ngIf="obtenerFotoPortada(experiencia) as foto"
+            [src]="foto"
+            [alt]="experiencia.titulo"
+          >
+
+          <div
+            *ngIf="!obtenerFotoPortada(experiencia)"
+            class="foto-sin-imagen"
+          >
+            Sin fotografía
+          </div>
+
+          <span class="etiqueta-categoria" *ngIf="experiencia.categoria">
+            {{ experiencia.categoria }}
+          </span>
+        </div>
+
+        <!-- Información -->
+        <div class="informacion-experiencia">
+
+          <h2>{{ experiencia.titulo }}</h2>
+
+          <p class="descripcion" *ngIf="experiencia.descripcion">
+            {{ experiencia.descripcion }}
+          </p>
+
+          <p class="ubicacion" *ngIf="experiencia.ubicacion">
+            {{ experiencia.ubicacion }}
+          </p>
+
+          <p class="autor" *ngIf="experiencia.usuario_nombre">
+            Compartida por {{ experiencia.usuario_nombre }}
+          </p>
+
+          <a
+            [routerLink]="['/experiencia', experiencia.id]"
+            class="enlace-detalle"
+          >
+            Ver experiencia
+          </a>
+
+          <button
+            type="button"
+            class="boton-quitar-guardada"
+            (click)="quitarDeGuardadas(experiencia.id)"
+        >
+            Quitar de guardadas
+        </button>
+
+        </div>
+
+      </article>
+
+    </div>
+
+  </main>
+
+</div>
+

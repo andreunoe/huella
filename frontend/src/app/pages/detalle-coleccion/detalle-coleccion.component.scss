@@ -1,0 +1,245 @@
+
+:host {
+  display: block;
+  min-height: 100vh;
+  background: #f7f8f5;
+}
+
+.pagina-mi-huella {
+  display: flex;
+  align-items: flex-start;
+  min-height: calc(100vh - 80px);
+  background: #f7f8f5;
+}
+
+/* Menú lateral */
+.menu-lateral {
+  width: 235px;
+  min-width: 235px;
+  min-height: calc(100vh - 80px);
+  padding: 35px 20px;
+  background: #ffffff;
+  border-right: 1px solid #e6e9e2;
+  box-sizing: border-box;
+
+  h2 {
+    margin: 0 0 30px;
+    color: #304b38;
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  nav {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  a {
+    padding: 12px 14px;
+    border-radius: 8px;
+    color: #59645a;
+    text-decoration: none;
+    font-size: 14px;
+    transition: background 0.2s, color 0.2s;
+
+    &:hover {
+      background: #f0f3ed;
+      color: #304b38;
+    }
+
+    &.activo {
+      background: #e8eee5;
+      color: #304b38;
+      font-weight: 600;
+    }
+  }
+}
+
+/* Contenido principal */
+.contenido {
+  flex: 1;
+  min-width: 0;
+  padding: 42px 48px 70px;
+}
+
+.boton-volver {
+  margin-bottom: 28px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #526b50;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.cabecera-coleccion {
+  margin-bottom: 35px;
+
+  h1 {
+    margin: 10px 0;
+    color: #304b38;
+    font-size: 32px;
+  }
+
+  p {
+    color: #687267;
+    line-height: 1.6;
+  }
+
+  .etiqueta-seccion {
+    color: #82917c;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  .contador {
+    margin-top: 15px;
+    font-size: 13px;
+  }
+}
+
+/* Tarjetas de experiencias */
+.lista-experiencias {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 24px;
+}
+
+.tarjeta-experiencia {
+  overflow: hidden;
+  border: 1px solid #e7eae3;
+  border-radius: 12px;
+  background: #ffffff;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 22px rgba(35, 55, 35, 0.09);
+  }
+
+  img,
+  .imagen-sin-foto {
+    display: block;
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+  }
+
+  .imagen-sin-foto {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #edf0e9;
+    color: #849080;
+    font-size: 13px;
+  }
+}
+
+.informacion-experiencia {
+  padding: 18px;
+
+  h2 {
+    margin: 8px 0;
+    color: #304b38;
+    font-size: 18px;
+  }
+
+  p,
+  .autor {
+    color: #778073;
+    font-size: 13px;
+  }
+
+  .categoria {
+    color: #71866a;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+}
+
+.mensaje-estado,
+.mensaje-error,
+.mensaje-vacio {
+  padding: 35px;
+  color: #687267;
+  text-align: center;
+}
+
+.mensaje-error {
+  color: #a94442;
+}
+
+.mensaje-vacio {
+  grid-column: 1 / -1;
+  border: 1px dashed #cbd4c5;
+  border-radius: 12px;
+  background: #ffffff;
+
+  h2 {
+    color: #304b38;
+    font-size: 19px;
+  }
+}
+
+/* Adaptación a pantallas pequeñas */
+@media (max-width: 900px) {
+  .menu-lateral {
+    width: 190px;
+    min-width: 190px;
+    padding: 28px 14px;
+  }
+
+  .contenido {
+    padding: 32px 25px 50px;
+  }
+}
+
+@media (max-width: 650px) {
+  .pagina-mi-huella {
+    flex-direction: column;
+  }
+
+  .menu-lateral {
+    width: 100%;
+    min-width: 0;
+    min-height: auto;
+    padding: 18px;
+
+    h2 {
+      margin-bottom: 14px;
+    }
+
+    nav {
+      flex-direction: row;
+      flex-wrap: wrap;
+    }
+
+    a {
+      padding: 9px 11px;
+      font-size: 12px;
+    }
+  }
+
+  .contenido {
+    width: 100%;
+    padding: 25px 18px 40px;
+    box-sizing: border-box;
+  }
+
+  .cabecera-coleccion h1 {
+    font-size: 26px;
+  }
+
+  .lista-experiencias {
+    grid-template-columns: 1fr;
+  }
+}

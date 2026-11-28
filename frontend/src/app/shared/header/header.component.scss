@@ -94,7 +94,7 @@ $carbon: #202923;
   color: $ocre;
 }
 
-.profile-link {
+/*.profile-link {
   width: 54px;
   height: 54px;
   margin-left: 35px;
@@ -106,7 +106,73 @@ $carbon: #202923;
   color: $blanco;
   font-size: 30px;
   text-decoration: none;
+}*/
+
+/* =========================================
+   PERFIL Y MENÚ DESPLEGABLE
+   ========================================= */
+
+.profile-container {
+  position: relative;
+  margin-left: 35px;
+  flex-shrink: 0;
 }
+
+.profile-link {
+  width: 54px;
+  height: 54px;
+  margin-left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: $verde;
+  color: $blanco;
+  font-size: 30px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.profile-link:hover {
+  background: $verde-oscuro;
+  transform: translateY(-2px);
+}
+
+.profile-dropdown {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  z-index: 1000;
+  width: 190px;
+  padding: 8px;
+  background: $blanco;
+  border: 1px solid rgba(36, 92, 69, 0.12);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(24, 61, 48, 0.14);
+}
+
+.profile-dropdown button {
+  width: 100%;
+  padding: 12px 14px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: $verde-oscuro;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.profile-dropdown button:hover {
+  background: $marfil;
+  color: $verde;
+}
+
 
 .mobile-menu {
   display: none;

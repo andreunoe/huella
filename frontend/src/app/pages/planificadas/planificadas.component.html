@@ -1,0 +1,377 @@
+
+<app-header></app-header>
+
+<div class="estructura-mi-huella">
+
+  <!-- MENÚ LATERAL DE ESCRITORIO -->
+  <aside class="menu-mi-huella">
+
+    <h2>Mi Huella</h2>
+
+    <nav aria-label="Navegación de Mi Huella">
+
+      <a routerLink="/mi-perfil">
+        <span>Mi Perfil</span>
+      </a>
+
+      <a routerLink="/mis-experiencias">
+        <span>Mis Experiencias</span>
+      </a>
+
+      <a routerLink="/guardadas">
+        <span>Guardadas</span>
+      </a>
+
+      <a routerLink="/planificadas" class="enlace-activo" aria-current="page">
+        <span>Planificadas</span>
+      </a>
+
+      <a routerLink="/mis-colecciones">
+        <span>Colecciones</span>
+      </a>
+
+      <a routerLink="/estadisticas">
+        <span>Estadísticas</span>
+      </a>
+
+      <a routerLink="/configuracion">
+        <span>Configuración</span>
+      </a>
+
+    </nav>
+
+  </aside>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="pagina-planificadas">
+
+    <!-- Encabezado -->
+    <section class="encabezado-planificadas">
+
+      <div>
+        <span class="texto-superior">TU PRÓXIMA AVENTURA</span>
+        <h1>Mis planes</h1>
+        <p>Organiza tus próximas experiencias al aire libre.</p>
+      </div>
+
+      <button
+        type="button"
+        class="boton-todas"
+        (click)="mostrarTodas()"
+        *ngIf="fechaSeleccionada">
+        Ver todas
+      </button>
+
+    </section>
+
+    <!-- Buscador -->
+    <section class="buscador-planificadas">
+
+      <label for="buscarExperiencias">
+        Buscar experiencias
+      </label>
+
+      <div class="campo-busqueda">
+
+        <span class="icono-busqueda" aria-hidden="true">⌕</span>
+
+        <input
+          type="search"
+          id="buscarExperiencias"
+          name="buscarExperiencias"
+          placeholder="Buscar por título, ubicación o categoría..."
+          [(ngModel)]="textoBusqueda">
+
+        <button
+          type="button"
+          *ngIf="textoBusqueda"
+          (click)="textoBusqueda = ''"
+          aria-label="Limpiar búsqueda">
+          ×
+        </button>
+
+      </div>
+
+    </section>
+
+    <!-- Cargando -->
+    <div class="estado-pagina" *ngIf="cargando">
+      Cargando tus experiencias planificadas...
+    </div>
+
+    <!-- Error -->
+    <div class="estado-pagina error" *ngIf="mensajeError">
+      {{ mensajeError }}
+    </div>
+
+    <ng-container *ngIf="!cargando && !mensajeError">
+
+      <!-- CALENDARIO -->
+      <section class="seccion-calendario">
+
+        <div class="encabezado-seccion">
+          <div>
+            <h2>Calendario</h2>
+            <p>Selecciona un día para consultar tus planes.</p>
+          </div>
+        </div>
+
+        <div class="controles-calendario">
+
+          <button
+            type="button"
+            aria-label="Mes anterior"
+            (click)="mesAnterior()">
+            ‹
+          </button>
+
+          <span>{{ nombreMesActual }}</span>
+
+          <button
+            type="button"
+            aria-label="Mes siguiente"
+            (click)="mesSiguiente()">
+            ›
+          </button>
+
+        </div>
+
+        <div class="calendario">
+
+          <div class="dias-semana">
+            <span>L</span>
+            <span>M</span>
+            <span>X</span>
+            <span>J</span>
+            <span>V</span>
+            <span>S</span>
+            <span>D</span>
+          </div>
+
+          <div class="rejilla-calendario">
+
+            <button
+              type="button"
+              *ngFor="let dia of diasCalendario"
+              class="dia-calendario"
+              [class.otro-mes]="!dia.esMesActual"
+              [class.es-hoy]="dia.esHoy"
+              [class.tiene-experiencias]="dia.tieneExperiencias"
+              [class.seleccionado]="dia.esSeleccionado"
+              [attr.aria-label]="dia.fecha.toLocaleDateString('es-ES')"
+              [attr.aria-pressed]="dia.esSeleccionado"
+              (click)="seleccionarDia(dia.fecha)">
+
+              <span>{{ dia.numero }}</span>
+
+              <span
+                class="indicador-experiencia"
+                *ngIf="dia.tieneExperiencias">
+              </span>
+
+            </button>
+
+          </div>
+
+        </div>
+
+        <div class="leyenda-calendario">
+
+          <span>
+            <i class="punto-leyenda punto-planificado"></i>
+            Día con experiencias
+          </span>
+
+          <span>
+            <i class="punto-leyenda punto-hoy"></i>
+            Hoy
+          </span>
+
+        </div>
+
+      </section>
+
+      <!-- LISTADO -->
+      <section class="seccion-listado">
+
+        <div class="encabezado-seccion">
+
+          <div>
+            <h2>
+              {{ fechaSeleccionada ? 'Experiencias de este día' : 'Mis próximas experiencias' }}
+            </h2>
+
+            <p *ngIf="fechaSeleccionada">
+              {{ fechaSeleccionada }}
+            </p>
+
+            <p *ngIf="!fechaSeleccionada">
+              Tus aventuras pendientes de realizar.
+            </p>
+          </div>
+
+          <span class="contador-experiencias">
+            {{ experienciasBuscadas.length }}
+          </span>
+
+        </div>
+
+        <!-- Experiencias encontradas -->
+        <div
+          class="lista-experiencias"
+          *ngIf="experienciasBuscadas.length > 0">
+
+          <article
+            class="tarjeta-planificada"
+            *ngFor="let experiencia of experienciasBuscadas">
+
+            <a
+              class="imagen-planificada"
+              [routerLink]="['/experiencia', experiencia.id]">
+
+              <img
+                *ngIf="experiencia.fotos && experiencia.fotos.length > 0"
+                [src]="'http://localhost:3000' + experiencia.fotos[0].url"
+                [alt]="experiencia.titulo">
+
+              <div
+                class="imagen-sin-foto"
+                *ngIf="!experiencia.fotos || experiencia.fotos.length === 0">
+                <span>Huella</span>
+              </div>
+
+            </a>
+
+            <!--<div class="informacion-planificada">
+
+              <span class="categoria-planificada">
+                {{ experiencia.categoria || 'Experiencia' }}
+              </span>
+
+              <h3>
+                <a [routerLink]="['/experiencia', experiencia.id]">
+                  {{ experiencia.titulo }}
+                </a>
+              </h3>
+
+              <p class="descripcion-planificada">
+                {{ experiencia.descripcion || 'Sin descripción disponible.' }}
+              </p>
+
+              <div class="detalles-planificada">
+
+                <span *ngIf="experiencia.ubicacion">
+                  {{ experiencia.ubicacion }}
+                </span>
+
+                <span *ngIf="experiencia.fecha_prevista">
+                  {{ experiencia.fecha_prevista | date:'dd/MM/yyyy' }}
+                </span>
+
+                <span *ngIf="!experiencia.fecha_prevista">
+                  Fecha pendiente
+                </span>
+
+              </div>
+
+            </div>-->
+
+            <div class="informacion-planificada">
+
+                <span class="categoria-planificada">{{ experiencia.categoria || 'Experiencia' }}</span>
+                <h3><a [routerLink]="['/experiencia', experiencia.id]">{{ experiencia.titulo }}</a></h3>
+                <p class="descripcion-planificada">{{ experiencia.descripcion || 'Sin descripción disponible.' }}</p>
+
+                <div class="detalles-planificada">
+                    <span *ngIf="experiencia.ubicacion">{{ experiencia.ubicacion }}</span>
+                    <span *ngIf="experiencia.fecha_prevista">
+                        Fecha prevista:
+                            {{ experiencia.fecha_prevista | date:'dd/MM/yyyy' }}
+                    </span>
+                    <span *ngIf="!experiencia.fecha_prevista">Fecha pendiente</span>
+                </div>
+
+                <!-- MODO EDICIÓN -->
+                <div class="edicion-fecha-planificada" *ngIf="experienciaEditandoId === experiencia.id">
+                    <label [for]="'fecha-' + experiencia.id">Nueva fecha prevista</label>
+
+                    <input
+                        type="date"
+                        [id]="'fecha-' + experiencia.id"
+                        [min]="fechaMinima"
+                        [(ngModel)]="nuevaFechaPrevista">
+
+                    <div class="acciones-edicion-fecha">
+
+                        <button
+                            type="button"
+                            (click)="guardarFechaPrevista(experiencia)"
+                            [disabled]="actualizandoFechaId === experiencia.id">
+                                {{ actualizandoFechaId === experiencia.id ? 'Guardando...' : 'Guardar fecha' }}
+                        </button>
+
+                        <button
+                            type="button"
+                            (click)="cancelarEdicionFecha()"
+                            [disabled]="actualizandoFechaId === experiencia.id">
+                                Cancelar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- MODO NORMAL -->
+                <button
+                    *ngIf="experienciaEditandoId !== experiencia.id"
+                    type="button"
+                    class="boton-editar-fecha"
+                    (click)="editarFechaPrevista(experiencia)">
+                        Editar fecha
+                </button>
+
+                <!-- MENSAJE DE ACTUALIZACIÓN -->
+                <p class="mensaje-actualizacion" *ngIf="mensajeActualizacion">{{ mensajeActualizacion }}</p>
+
+            </div>
+
+
+            <a
+              class="flecha-planificada"
+              [routerLink]="['/experiencia', experiencia.id]"
+              aria-label="Ver experiencia">
+              →
+            </a>
+
+          </article>
+
+        </div>
+
+        <!-- Sin resultados -->
+        <div
+          class="estado-vacio"
+          *ngIf="experienciasBuscadas.length === 0">
+
+          <h3>No se han encontrado experiencias</h3>
+
+          <p>
+            Prueba con otra búsqueda o selecciona otra fecha del calendario.
+          </p>
+
+          <button
+            type="button"
+            class="boton-todas"
+            (click)="textoBusqueda = ''; mostrarTodas()">
+            Mostrar todas las experiencias
+          </button>
+
+        </div>
+
+      </section>
+
+    </ng-container>
+
+  </main>
+
+</div>
+
+
+

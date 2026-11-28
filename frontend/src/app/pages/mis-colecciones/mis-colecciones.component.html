@@ -1,0 +1,189 @@
+
+<app-header></app-header>
+
+<div class="pagina-mi-huella">
+
+  <!-- Menú lateral -->
+  <aside class="menu-lateral">
+    <h2>Mi Huella</h2>
+
+    <nav>
+      <a routerLink="/mi-perfil">Mi Perfil</a>
+      <a routerLink="/mis-experiencias">Mis Experiencias</a>
+      <a routerLink="/guardadas">Guardadas</a>
+      <a routerLink="/planificadas">Planificadas</a>
+      <a routerLink="/mis-colecciones" class="activo">Colecciones</a>
+      <a routerLink="/estadisticas">Estadísticas</a>
+      <a routerLink="/configuracion">Configuración</a>
+    </nav>
+  </aside>
+
+  <!-- Contenido principal -->
+  <main class="contenido-colecciones">
+
+    <!-- Cabecera de página -->
+    <header class="cabecera-pagina">
+      <div>
+        <span class="etiqueta-seccion">MI HUELLA</span>
+        <h1>Mis colecciones</h1>
+        <p>
+          Organiza tus experiencias en colecciones para tenerlas siempre a mano.
+        </p>
+      </div>
+
+      <button
+        class="btn-crear"
+        type="button"
+        (click)="mostrarFormulario = !mostrarFormulario">
+        {{ mostrarFormulario ? 'Cancelar' : '+ Crear colección' }}
+      </button>
+    </header>
+
+    <!-- Formulario para crear una colección -->
+    <section class="formulario-coleccion" *ngIf="mostrarFormulario">
+
+      <div class="titulo-formulario">
+        <span class="texto-superior">ORGANIZA TUS EXPERIENCIAS</span>
+        <h2>Nueva colección</h2>
+      </div>
+
+      <div class="campo-formulario">
+        <label for="nombreColeccion">Nombre de la colección</label>
+        <input
+          id="nombreColeccion"
+          type="text"
+          [(ngModel)]="nuevoNombre"
+          placeholder="Ej. Rutas por la montaña"
+          maxlength="100">
+      </div>
+
+      <div class="campo-formulario">
+        <label for="descripcionColeccion">Descripción</label>
+        <textarea
+          id="descripcionColeccion"
+          [(ngModel)]="nuevaDescripcion"
+          placeholder="Describe brevemente esta colección..."
+          maxlength="500"
+          rows="3">
+        </textarea>
+      </div>
+
+      <p class="mensaje-error" *ngIf="errorFormulario">
+        {{ errorFormulario }}
+      </p>
+
+      <div class="acciones-formulario">
+        <button
+          class="btn-secundario"
+          type="button"
+          (click)="mostrarFormulario = false">
+          Cancelar
+        </button>
+
+        <button
+          class="btn-crear"
+          type="button"
+          (click)="crearColeccion()"
+          [disabled]="guardando">
+          {{ guardando ? 'Guardando...' : 'Guardar colección' }}
+        </button>
+      </div>
+
+    </section>
+
+    <!-- Estado de carga -->
+    <div *ngIf="cargando" class="mensaje-estado">
+      Cargando tus colecciones...
+    </div>
+
+    <!-- Mensaje de error -->
+    <div *ngIf="!cargando && error" class="mensaje-error estado-error">
+      {{ error }}
+
+      <button
+        class="btn-secundario"
+        type="button"
+        (click)="cargarColecciones()">
+        Volver a intentarlo
+      </button>
+    </div>
+
+    <!-- Estado vacío -->
+    <div
+      *ngIf="!cargando && !error && colecciones.length === 0"
+      class="estado-vacio">
+
+      <div class="icono-vacio">📚</div>
+
+      <h2>Todavía no tienes colecciones</h2>
+
+      <p>
+        Crea tu primera colección y empieza a organizar
+        las experiencias que más te interesan.
+      </p>
+
+      <button
+        class="btn-crear"
+        type="button"
+        (click)="mostrarFormulario = true">
+        Crear mi primera colección
+      </button>
+    </div>
+
+    <!-- Listado de colecciones -->
+    <ng-container *ngIf="!cargando && !error && colecciones.length > 0">
+
+      <div class="encabezado-listado">
+        <div>
+          <h2>Tus colecciones</h2>
+          <p>
+            {{ colecciones.length }}
+            {{ colecciones.length === 1 ? 'colección creada' : 'colecciones creadas' }}
+          </p>
+        </div>
+      </div>
+
+      <div class="rejilla-colecciones">
+
+        <article
+          class="tarjeta-coleccion"
+          *ngFor="let coleccion of colecciones"
+          [routerLink]="['/colecciones', coleccion.id]"
+          tabindex="0"
+          role="link"
+          [attr.aria-label]="'Abrir colección ' + coleccion.nombre">
+
+          <div class="parte-superior-tarjeta">
+            <div class="icono-tarjeta">📁</div>
+            <span class="etiqueta-privada">Privada</span>
+          </div>
+
+          <div class="informacion-tarjeta">
+            <h3>{{ coleccion.nombre }}</h3>
+
+            <p class="descripcion-coleccion">
+              {{ coleccion.descripcion || 'Sin descripción' }}
+            </p>
+          </div>
+
+          <div class="pie-tarjeta">
+            <span class="contador-experiencias">
+              {{ coleccion.total_experiencias }}
+              {{ coleccion.total_experiencias === 1 ? 'experiencia' : 'experiencias' }}
+            </span>
+
+            <span class="enlace-abrir">
+              Ver colección →
+            </span>
+          </div>
+
+        </article>
+
+      </div>
+
+    </ng-container>
+
+  </main>
+
+</div>
+

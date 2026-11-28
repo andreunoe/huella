@@ -1,0 +1,214 @@
+
+<app-header></app-header>
+
+<div class="pagina-mi-huella">
+  <aside class="menu-lateral">
+    <h2>Mi Huella</h2>
+
+    <nav>
+      <a routerLink="/mi-perfil">Mi perfil</a>
+      <a routerLink="/mis-experiencias" class="activo">Mis experiencias</a>
+      <a routerLink="/guardadas">Guardadas</a>
+      <a routerLink="/planificadas">Planificadas</a>
+      <a routerLink="/mis-colecciones">Colecciones</a>
+      <a routerLink="/estadisticas">Estadísticas</a>
+      <a routerLink="/configuracion">Configuración</a>
+    </nav>
+  </aside>
+
+  <main class="contenido-principal">
+
+    <div class="encabezado-pagina">
+      <div>
+        <h1>Mis experiencias</h1>
+        <p>Tu diario de aventuras y lugares explorados.</p>
+      </div>
+
+      <a routerLink="/nueva-experiencia" class="boton-crear">
+        + Nueva experiencia
+      </a>
+    </div>
+
+    <div class="buscador">
+      <input
+        type="text"
+        [(ngModel)]="textoBusqueda"
+        placeholder="Buscar por título, ubicación o categoría..."
+      />
+    </div>
+
+    <div *ngIf="cargando" class="mensaje-estado">
+      Cargando tus experiencias...
+    </div>
+
+    <div *ngIf="!cargando && mensajeError" class="mensaje-error">
+      {{ mensajeError }}
+    </div>
+
+    <div
+      *ngIf="!cargando && !mensajeError && experienciasFiltradas.length === 0"
+      class="mensaje-vacio"
+    >
+      <h2>Aún no tienes experiencias</h2>
+      <p>
+        Cuando crees una experiencia, aparecerá aquí para que puedas
+        consultar y gestionar tus aventuras.
+      </p>
+      <a routerLink="/nueva-experiencia" class="boton-crear">
+        Crear mi primera experiencia
+      </a>
+    </div>
+
+    <div
+      *ngIf="!cargando && !mensajeError && experienciasFiltradas.length > 0"
+      class="rejilla-experiencias"
+    >
+      <article
+        class="tarjeta-experiencia"
+        *ngFor="let experiencia of experienciasFiltradas"
+      >
+
+        <!-- Imagen y enlace al detalle -->
+        <a [routerLink]="['/experiencia', experiencia.id]">
+          <div class="imagen-experiencia">
+            <img
+              *ngIf="obtenerFotoPortada(experiencia) as foto"
+              [src]="foto"
+              [alt]="experiencia.titulo"
+            />
+
+            <div
+              *ngIf="!obtenerFotoPortada(experiencia)"
+              class="sin-imagen"
+            >
+              Sin fotografía
+            </div>
+          </div>
+        </a>
+
+        <!-- Formulario de edición -->
+        <div
+          class="contenido-tarjeta"
+          *ngIf="experienciaEditandoId === experiencia.id"
+        >
+          <h2>Editar experiencia</h2>
+
+          <div class="formulario-edicion">
+
+            <label for="titulo-edicion">Título</label>
+            <input
+              id="titulo-edicion"
+              type="text"
+              [(ngModel)]="titulo"
+            />
+
+            <label for="descripcion-edicion">Descripción</label>
+            <textarea
+              id="descripcion-edicion"
+              [(ngModel)]="descripcion"
+              rows="4"
+            ></textarea>
+
+            <label for="ubicacion-edicion">Ubicación</label>
+            <input
+              id="ubicacion-edicion"
+              type="text"
+              [(ngModel)]="ubicacion"
+            />
+
+            <label for="categoria-edicion">Categoría</label>
+            <input
+              id="categoria-edicion"
+              type="text"
+              [(ngModel)]="categoria"
+            />
+
+            <label for="visibilidad-edicion">Visibilidad</label>
+            <select
+              id="visibilidad-edicion"
+              [(ngModel)]="visibilidad"
+            >
+              <option value="privada">Privada</option>
+              <option value="publica">Pública</option>
+            </select>
+
+          </div>
+
+          <p *ngIf="errorEdicion" class="mensaje-error">
+            {{ errorEdicion }}
+          </p>
+
+          <p *ngIf="mensajeEdicion" class="mensaje-exito">
+            {{ mensajeEdicion }}
+          </p>
+
+          <div class="acciones-edicion">
+            <button
+              type="button"
+              (click)="guardarCambios()"
+              [disabled]="guardandoCambios"
+            >
+              {{ guardandoCambios ? 'Guardando...' : 'Guardar cambios' }}
+            </button>
+
+            <button
+              type="button"
+              (click)="cancelarEdicion()"
+              [disabled]="guardandoCambios"
+            >
+              Cancelar
+            </button>
+          </div>
+        </div>
+
+        <!-- Información normal de la experiencia -->
+        <div
+          class="contenido-tarjeta"
+          *ngIf="experienciaEditandoId !== experiencia.id"
+        >
+          <span class="categoria" *ngIf="experiencia.categoria">
+            {{ experiencia.categoria }}
+          </span>
+
+          <h2>{{ experiencia.titulo }}</h2>
+
+          <p class="descripcion">
+            {{ experiencia.descripcion || 'Sin descripción.' }}
+          </p>
+
+          <p class="ubicacion" *ngIf="experiencia.ubicacion">
+            {{ experiencia.ubicacion }}
+          </p>
+
+          <div class="pie-tarjeta">
+            <span>
+              {{ experiencia.visibilidad === 'publica' ? 'Pública' : 'Privada' }}
+            </span>
+
+            <a [routerLink]="['/experiencia', experiencia.id]">
+              Ver experiencia →
+            </a>
+          </div>
+
+          <button
+            type="button"
+            class="boton-editar"
+            (click)="editarExperiencia(experiencia)"
+          >
+            Editar experiencia
+          </button>
+
+          <button
+            class="boton-eliminar"
+            (click)="eliminarExperiencia(experiencia)">
+                Eliminar experiencia
+          </button>
+        </div>
+
+      </article>
+    </div>
+
+  </main>
+</div>
+
+
