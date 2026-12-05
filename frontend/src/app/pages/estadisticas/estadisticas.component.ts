@@ -1,12 +1,12 @@
-
+//Importamos las herramientas necesarias de Angular y servicios
 import { Component, OnInit } from '@angular/core';
 import { forkJoin } from 'rxjs';
-
 import {
   ExperienciasService,
   Experiencia
 } from '../../services/experiencias.service';
 
+//Definimos las interfaces
 interface CategoriaEstadistica {
   nombre: string;
   total: number;
@@ -25,29 +25,30 @@ interface MesEstadistica {
   styleUrls: ['./estadisticas.component.scss']
 })
 export class EstadisticasComponent implements OnInit {
-
+  //Variables para mensajes de carga/error
   cargando = false;
   mensajeError = '';
 
-  // Estadísticas de actividad
+  //Estadísticas de una actividad
   totalRealizadas = 0;
   totalGuardadas = 0;
   totalPlanificadas = 0;
   totalFotos = 0;
 
-  // Estadísticas de tiempo y distancia
+  //Estadísticas de tiempo y distancia
   tiempoTotal: number | null = null;
   tiempoMedio: number | null = null;
   distanciaTotal: number | null = null;
   distanciaMedia: number | null = null;
 
-  // Estadísticas de descubrimientos
+  //Estadísticas de descubrimientos
   lugaresDescubiertos = 0;
 
-  // Datos para los gráficos
+  //Datos para las gráficas
   categoriasMasUsadas: CategoriaEstadistica[] = [];
   experienciasPorMes: MesEstadistica[] = [];
 
+  //Creamos el constructor
   constructor(
     private experienciasService: ExperienciasService
   ) {}
@@ -56,6 +57,7 @@ export class EstadisticasComponent implements OnInit {
     this.cargarEstadisticas();
   }
 
+  //Creamos la función para cargar las estadísticas
   cargarEstadisticas(): void {
     this.cargando = true;
     this.mensajeError = '';
@@ -74,23 +76,19 @@ export class EstadisticasComponent implements OnInit {
           experiencia => experiencia.estado === 'realizada'
         );
 
-        // Totales de actividad
+        //Totales de actividad
         this.totalRealizadas = realizadas.length;
+        this.totalGuardadas = respuesta.guardadas.experiencias?.length || 0;
+        this.totalPlanificadas = respuesta.planificadas.experiencias?.length || 0;
 
-        this.totalGuardadas =
-          respuesta.guardadas.experiencias?.length || 0;
-
-        this.totalPlanificadas =
-          respuesta.planificadas.experiencias?.length || 0;
-
-        // Número de fotografías de las experiencias propias
+        //Número de fotografías en las experiencias del usuario
         this.totalFotos = experiencias.reduce(
           (total, experiencia) =>
             total + (experiencia.fotos?.length || 0),
           0
         );
 
-        // Lugares descubiertos: ubicaciones diferentes
+        //Lugares descubiertos: ubicaciones diferentes
         const lugares = realizadas
           .map(experiencia => experiencia.ubicacion?.trim().toLowerCase())
           .filter((ubicacion): ubicacion is string =>
@@ -99,15 +97,15 @@ export class EstadisticasComponent implements OnInit {
 
         this.lugaresDescubiertos = new Set(lugares).size;
 
-        // Categorías más utilizadas en experiencias realizadas
+        //Categorías más utilizadas en experiencias realizadas
         this.calcularCategorias(realizadas);
 
-        // Experiencias realizadas por mes
+        //Experiencias realizadas al mes
         this.calcularExperienciasPorMes(realizadas);
 
         this.cargando = false;
       },
-      error: (error) => {
+      error: (error) => { //Creamos los mensajes de error
         console.error(
           'Error al cargar las estadísticas:',
           error
@@ -121,6 +119,7 @@ export class EstadisticasComponent implements OnInit {
     });
   }
 
+  //Creamos la función para calcular las categorías más usadas
   calcularCategorias(experiencias: Experiencia[]): void {
 
     const contador: { [categoria: string]: number } = {};
@@ -154,12 +153,13 @@ export class EstadisticasComponent implements OnInit {
     }));
   }
 
+  //Creamos la función para calcular el número de experiencias realizadas al mes
   calcularExperienciasPorMes(experiencias: Experiencia[]): void {
 
     const ahora = new Date();
     const meses: MesEstadistica[] = [];
 
-    // Mostramos los últimos seis meses, incluido el actual
+    //En la gráfica, mostramos los últimos seis meses, incluido el actual
     for (let i = 5; i >= 0; i--) {
 
       const fecha = new Date(
@@ -179,7 +179,7 @@ export class EstadisticasComponent implements OnInit {
       });
     }
 
-    // Contamos las experiencias según su fecha de realización
+    //Contamos las experiencias según su fecha de realización
     experiencias.forEach(experiencia => {
 
       if (!experiencia.fecha_experiencia) {
@@ -217,6 +217,7 @@ export class EstadisticasComponent implements OnInit {
     }));
   }
 
+  //Creamos una pequeña función para realizar las gráficas de barras 
   obtenerAlturaBarra(porcentaje: number): number {
     return porcentaje > 0 ? Math.max(porcentaje, 5) : 0;
   }

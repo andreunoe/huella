@@ -18,6 +18,8 @@ import { MisColeccionesComponent } from './pages/mis-colecciones/mis-colecciones
 import { DetalleColeccionComponent } from './pages/detalle-coleccion/detalle-coleccion.component';
 import { MiPerfilComponent } from './pages/mi-perfil/mi-perfil.component';
 import { EstadisticasComponent } from './pages/estadisticas/estadisticas.component';
+import { ExperienciaEnCursoComponent } from './pages/experiencia-en-curso/experiencia-en-curso.component';
+import { FooterComponent } from './shared/footer/footer.component';
 
 @NgModule({
   declarations: [
@@ -34,7 +36,9 @@ import { EstadisticasComponent } from './pages/estadisticas/estadisticas.compone
     MisColeccionesComponent,
     DetalleColeccionComponent,
     MiPerfilComponent,
-    EstadisticasComponent
+    EstadisticasComponent,
+    ExperienciaEnCursoComponent,
+    FooterComponent
   ],
   imports: [
     BrowserModule,

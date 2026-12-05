@@ -3,46 +3,24 @@
 
 <div class="estructura-mi-huella">
 
-  <!-- MENÚ LATERAL DE ESCRITORIO -->
+  <!-- Menú lateral del usuario -->
   <aside class="menu-mi-huella">
 
     <h2>Mi Huella</h2>
 
     <nav aria-label="Navegación de Mi Huella">
-
-      <a routerLink="/mi-perfil">
-        <span>Mi Perfil</span>
-      </a>
-
-      <a routerLink="/mis-experiencias">
-        <span>Mis Experiencias</span>
-      </a>
-
-      <a routerLink="/guardadas">
-        <span>Guardadas</span>
-      </a>
-
-      <a routerLink="/planificadas" class="enlace-activo" aria-current="page">
-        <span>Planificadas</span>
-      </a>
-
-      <a routerLink="/mis-colecciones">
-        <span>Colecciones</span>
-      </a>
-
-      <a routerLink="/estadisticas">
-        <span>Estadísticas</span>
-      </a>
-
-      <a routerLink="/configuracion">
-        <span>Configuración</span>
-      </a>
-
+      <a routerLink="/mi-perfil"><span>Mi Perfil</span></a>
+      <a routerLink="/mis-experiencias"><span>Mis Experiencias</span></a>
+      <a routerLink="/guardadas"><span>Guardadas</span></a>
+      <a routerLink="/planificadas" class="enlace-activo" aria-current="page"><span>Planificadas</span></a>
+      <a routerLink="/mis-colecciones"><span>Colecciones</span></a>
+      <a routerLink="/estadisticas"><span>Estadísticas</span></a>
+      <a routerLink="/configuracion"><span>Configuración</span></a>
     </nav>
 
   </aside>
 
-  <!-- CONTENIDO PRINCIPAL -->
+  <!-- Cuerpo de la  página -->
   <main class="pagina-planificadas">
 
     <!-- Encabezado -->
@@ -67,9 +45,7 @@
     <!-- Buscador -->
     <section class="buscador-planificadas">
 
-      <label for="buscarExperiencias">
-        Buscar experiencias
-      </label>
+      <label for="buscarExperiencias">Buscar experiencias</label>
 
       <div class="campo-busqueda">
 
@@ -95,14 +71,10 @@
     </section>
 
     <!-- Cargando -->
-    <div class="estado-pagina" *ngIf="cargando">
-      Cargando tus experiencias planificadas...
-    </div>
+    <div class="estado-pagina" *ngIf="cargando">Cargando tus experiencias planificadas...</div>
 
     <!-- Error -->
-    <div class="estado-pagina error" *ngIf="mensajeError">
-      {{ mensajeError }}
-    </div>
+    <div class="estado-pagina error" *ngIf="mensajeError">{{ mensajeError }}</div>
 
     <ng-container *ngIf="!cargando && !mensajeError">
 
@@ -191,28 +163,19 @@
 
       </section>
 
-      <!-- LISTADO -->
+      <!-- Listado de experiencias -->
       <section class="seccion-listado">
 
         <div class="encabezado-seccion">
 
           <div>
-            <h2>
-              {{ fechaSeleccionada ? 'Experiencias de este día' : 'Mis próximas experiencias' }}
-            </h2>
+            <h2>{{ fechaSeleccionada ? 'Experiencias de este día' : 'Mis próximas experiencias' }}</h2>
 
-            <p *ngIf="fechaSeleccionada">
-              {{ fechaSeleccionada }}
-            </p>
-
-            <p *ngIf="!fechaSeleccionada">
-              Tus aventuras pendientes de realizar.
-            </p>
+            <p *ngIf="fechaSeleccionada">{{ fechaSeleccionada }}</p>
+            <p *ngIf="!fechaSeleccionada">Tus aventuras pendientes de realizar.</p>
           </div>
 
-          <span class="contador-experiencias">
-            {{ experienciasBuscadas.length }}
-          </span>
+          <span class="contador-experiencias">{{ experienciasBuscadas.length }}</span>
 
         </div>
 
@@ -242,40 +205,6 @@
 
             </a>
 
-            <!--<div class="informacion-planificada">
-
-              <span class="categoria-planificada">
-                {{ experiencia.categoria || 'Experiencia' }}
-              </span>
-
-              <h3>
-                <a [routerLink]="['/experiencia', experiencia.id]">
-                  {{ experiencia.titulo }}
-                </a>
-              </h3>
-
-              <p class="descripcion-planificada">
-                {{ experiencia.descripcion || 'Sin descripción disponible.' }}
-              </p>
-
-              <div class="detalles-planificada">
-
-                <span *ngIf="experiencia.ubicacion">
-                  {{ experiencia.ubicacion }}
-                </span>
-
-                <span *ngIf="experiencia.fecha_prevista">
-                  {{ experiencia.fecha_prevista | date:'dd/MM/yyyy' }}
-                </span>
-
-                <span *ngIf="!experiencia.fecha_prevista">
-                  Fecha pendiente
-                </span>
-
-              </div>
-
-            </div>-->
-
             <div class="informacion-planificada">
 
                 <span class="categoria-planificada">{{ experiencia.categoria || 'Experiencia' }}</span>
@@ -291,7 +220,7 @@
                     <span *ngIf="!experiencia.fecha_prevista">Fecha pendiente</span>
                 </div>
 
-                <!-- MODO EDICIÓN -->
+                <!-- Editar la planificación de una experiencia -->
                 <div class="edicion-fecha-planificada" *ngIf="experienciaEditandoId === experiencia.id">
                     <label [for]="'fecha-' + experiencia.id">Nueva fecha prevista</label>
 
@@ -319,7 +248,7 @@
                     </div>
                 </div>
 
-                <!-- MODO NORMAL -->
+                <!-- Botón normal -->
                 <button
                     *ngIf="experienciaEditandoId !== experiencia.id"
                     type="button"
@@ -328,7 +257,7 @@
                         Editar fecha
                 </button>
 
-                <!-- MENSAJE DE ACTUALIZACIÓN -->
+                <!-- Mensaje con la actualización realizada -->
                 <p class="mensaje-actualizacion" *ngIf="mensajeActualizacion">{{ mensajeActualizacion }}</p>
 
             </div>
@@ -351,10 +280,7 @@
           *ngIf="experienciasBuscadas.length === 0">
 
           <h3>No se han encontrado experiencias</h3>
-
-          <p>
-            Prueba con otra búsqueda o selecciona otra fecha del calendario.
-          </p>
+          <p>Prueba con otra búsqueda o selecciona otra fecha del calendario.</p>
 
           <button
             type="button"

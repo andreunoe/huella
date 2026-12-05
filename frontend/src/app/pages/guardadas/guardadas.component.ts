@@ -1,4 +1,4 @@
-
+//Importamos componentes de Angular, servicios...
 import { Component, OnInit } from '@angular/core';
 import { ExperienciasService, Experiencia } from '../../services/experiencias.service';
 
@@ -8,18 +8,16 @@ import { ExperienciasService, Experiencia } from '../../services/experiencias.se
   styleUrls: ['./guardadas.component.scss']
 })
 export class GuardadasComponent implements OnInit {
+  experiencias: Experiencia[] = []; //Lista de experiencias guardadas por el usuario
 
-  // Lista de experiencias guardadas por el usuario
-  experiencias: Experiencia[] = [];
-
-  // Control de carga y mensajes
+  //Control de carga y mensajes
   cargando: boolean = true;
   mensajeError: string = '';
   textoBusqueda: string = '';
 
-  // Dirección del backend para mostrar las fotografías
-  private readonly urlBackend = 'http://localhost:3000';
+  private readonly urlBackend = 'http://localhost:3000'; //Establecemos la dirección del backend para mostrar las fotografías
 
+  //Creamos el constructor
   constructor(
     private experienciasService: ExperienciasService
   ) {}
@@ -28,7 +26,7 @@ export class GuardadasComponent implements OnInit {
     this.cargarExperienciasGuardadas();
   }
 
-  // Obtener las experiencias guardadas desde el backend
+  //Obtenemos las experiencias guardadas desde la base de datos
   cargarExperienciasGuardadas(): void {
     this.cargando = true;
     this.mensajeError = '';
@@ -38,7 +36,7 @@ export class GuardadasComponent implements OnInit {
         this.experiencias = respuesta.experiencias;
         this.cargando = false;
       },
-      error: (error) => {
+      error: (error) => { 
         console.error('Error al cargar experiencias guardadas:', error);
 
         this.mensajeError =
@@ -49,7 +47,7 @@ export class GuardadasComponent implements OnInit {
       }
     });
   }
-  // Quitar una experiencia de la lista de guardadas
+  //Quitamos una experiencia de la lista de guardadas
   quitarDeGuardadas(experienciaId: number): void {
     const confirmar = confirm(
       '¿Estás seguro de que quieres quitar esta experiencia de tus guardadas?'
@@ -61,7 +59,7 @@ export class GuardadasComponent implements OnInit {
 
     this.experienciasService.quitarExperienciaGuardada(experienciaId).subscribe({
       next: () => {
-        // Eliminar la tarjeta de la lista sin recargar la página
+        //Eliminamos la tarjeta de la experiencia de la lista sin recargar la página
         this.experiencias = this.experiencias.filter(
           experiencia => experiencia.id !== experienciaId
         );
@@ -77,12 +75,12 @@ export class GuardadasComponent implements OnInit {
     });
   }
 
-  // Construir la dirección completa de una fotografía
+  //Creamos el método para construir la dirección completa de una fotografía
   obtenerUrlFoto(url: string): string {
     return `${this.urlBackend}${url}`;
   }
 
-  // Obtener la fotografía de portada de una experiencia
+  //Creamos función para obtener la fotografía de portada de una experiencia
   obtenerFotoPortada(experiencia: Experiencia): string | null {
     if (!experiencia.fotos || experiencia.fotos.length === 0) {
       return null;
@@ -95,7 +93,7 @@ export class GuardadasComponent implements OnInit {
     );
   }
 
-  // Filtrar experiencias por título, ubicación o categoría
+  //Filtramos las experiencias por título, ubicación o categoría
   get experienciasFiltradas(): Experiencia[] {
     const busqueda = this.textoBusqueda.trim().toLowerCase();
 

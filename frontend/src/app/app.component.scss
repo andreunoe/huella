@@ -1,9 +1,4 @@
 
-/* =========================================
-   HUella — ESTILOS DE LA PÁGINA DE INICIO
-   Adaptación a los wireframes desktop y móvil
-   ========================================= */
-
 /* Identidad visual */
 $verde: #245C45;
 $verde-oscuro: #183D30;
@@ -18,10 +13,7 @@ $linea: #DEDED8;
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
 
 
-/* =========================================
-   CONFIGURACIÓN GENERAL
-   ========================================= */
-
+/* Configuración general */
 :host {
   display: block;
   font-family: 'Inter', sans-serif;
@@ -60,9 +52,7 @@ input {
 }
 
 
-/* =========================================
-   CABECERA
-   ========================================= */
+/* Cabecera */
 
 .app-header {
   min-height: 105px;
@@ -150,9 +140,7 @@ input {
 }
 
 
-/* =========================================
-   HERO Y BUSCADOR
-   ========================================= */
+/* Hero y buscdor */
 
 .hero {
   min-height: 360px;
@@ -237,9 +225,7 @@ input {
 }
 
 
-/* =========================================
-   FILTROS RÁPIDOS
-   ========================================= */
+/* Filtrs rápidos */
 
 .quick-filters {
   min-height: 125px;
@@ -277,9 +263,7 @@ input {
 }
 
 
-/* =========================================
-   DISTRIBUCIÓN PRINCIPAL
-   ========================================= */
+/* Estructura principal de la página */
 
 .home-content {
   margin: 0 2.2%;
@@ -292,9 +276,7 @@ input {
 }
 
 
-/* =========================================
-   EXPERIENCIAS DESTACADAS
-   ========================================= */
+/* Apartado de experiencias destacadas */
 
 .featured-section {
   min-width: 0;
@@ -406,9 +388,7 @@ input {
 }
 
 
-/* =========================================
-   MAPA Y DESCUBRIMIENTO
-   ========================================= */
+/* Mapa */
 
 .map-section {
   min-width: 0;
@@ -481,9 +461,7 @@ input {
 }
 
 
-/* =========================================
-   ESTADOS Y CONEXIÓN
-   ========================================= */
+/* Mensajes de estado y conexión */
 
 .empty-state {
   padding: 35px 20px;
@@ -527,18 +505,14 @@ input {
 }
 
 
-/* =========================================
-   NAVEGACIÓN INFERIOR MÓVIL
-   ========================================= */
+/* Navegación inferior móvil */
 
 .mobile-bottom-nav {
   display: none;
 }
 
 
-/* =========================================
-   TABLETS
-   ========================================= */
+/* Responsive: tablet */
 
 @media (max-width: 1050px) {
 
@@ -569,9 +543,7 @@ input {
 }
 
 
-/* =========================================
-   MÓVIL
-   ========================================= */
+/* Responsive: móvil */
 
 @media (max-width: 700px) {
 
@@ -579,8 +551,7 @@ input {
     padding-bottom: 90px;
   }
 
-  /* Cabecera compacta */
-
+  //Cabecera compacta 
   .app-header {
     min-height: 85px;
     padding: 12px 18px;
@@ -626,8 +597,7 @@ input {
   }
 
 
-  /* Hero */
-
+  //Hero 
   .hero {
     min-height: 283px;
     margin: 5px 8px 0;
@@ -665,8 +635,7 @@ input {
   }
 
 
-  /* Filtros */
-
+  //Filtros 
   .quick-filters {
     min-height: 110px;
     padding: 25px 12px;
@@ -688,8 +657,7 @@ input {
   }
 
 
-  /* Contenido en una columna */
-
+  //Contenido en una columna 
   .home-content {
     margin: 0 5%;
     padding-top: 30px;
@@ -722,8 +690,7 @@ input {
   }
 
 
-  /* Tarjetas en tres columnas, como el wireframe */
-
+  /* Tarjetas en tres columnas */
   .experience-list {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 14px;
@@ -762,7 +729,6 @@ input {
 
 
   /* Mapa y mensaje */
-
   .map-section {
     width: 100%;
     display: grid;
@@ -804,7 +770,6 @@ input {
 
 
   /* Estado de conexión */
-
   .connection-status {
     margin: 20px;
     font-size: 10px;
@@ -812,7 +777,6 @@ input {
 
 
   /* Barra inferior fija */
-
   .mobile-bottom-nav {
     position: fixed;
     z-index: 100;
@@ -840,7 +804,7 @@ input {
   .mobile-bottom-nav .add-experience {
     width: 55px;
     height: 55px;
-    margin-top: -20px;
+    margin-top: 0px;
     border-radius: 50%;
     background: $marfil;
     color: $verde;
@@ -850,10 +814,6 @@ input {
 
 }
 
-
-/* =========================================
-   MÓVILES MUY ESTRECHOS
-   ========================================= */
 
 @media (max-width: 360px) {
 

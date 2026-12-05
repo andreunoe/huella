@@ -12,12 +12,11 @@
 }
 
 /* MENÚ LATERAL */
-
 .sidebar {
   width: 245px;
   min-width: 245px;
   padding: 32px 20px;
-  background: #ffffff;
+  background: #245C45;
   border-right: 1px solid #e8ebe5;
 }
 
@@ -26,7 +25,7 @@
   padding-left: 12px;
   font-size: 21px;
   font-weight: 700;
-  color: #405b46;
+  color: #ffffff;
 }
 
 .sidebar-nav {
@@ -38,8 +37,7 @@
 .sidebar-nav a {
   display: block;
   padding: 13px 14px;
-  border-radius: 9px;
-  color: #667168;
+  color: #ffffff;
   font-size: 14px;
   text-decoration: none;
   transition: background 0.2s ease, color 0.2s ease;
@@ -52,12 +50,11 @@
 
 .sidebar-nav a.active {
   background: #eaf0e7;
-  color: #405b46;
+  color: #245C45;
   font-weight: 600;
 }
 
-/* CONTENIDO PRINCIPAL */
-
+//Contenido principal de la página 
 .estadisticas-content {
   flex: 1;
   min-width: 0;
@@ -90,15 +87,14 @@
 }
 
 .page-heading p {
-  max-width: 650px;
+  max-width: 750px;
   margin: 0;
   color: #788078;
   font-size: 15px;
   line-height: 1.6;
 }
 
-/* SECCIONES */
-
+//Secciones de estadísticas
 .statistics-section {
   margin-bottom: 42px;
 }
@@ -120,8 +116,7 @@
   font-size: 14px;
 }
 
-/* TARJETAS */
-
+//Fichas de estadísticas 
 .statistics-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -187,8 +182,7 @@
   grid-column: span 1;
 }
 
-/* AVISO DE MÉTRICAS PENDIENTES */
-
+//Mensajes de aviso 
 .pending-note {
   margin: 15px 0 0;
   padding: 13px 16px;
@@ -200,8 +194,7 @@
   line-height: 1.6;
 }
 
-/* TARJETAS DE GRÁFICOS */
-
+//Gráficos de estadísticas
 .chart-card {
   margin-top: 20px;
   padding: 25px 27px;
@@ -236,8 +229,7 @@
   line-height: 1.6;
 }
 
-/* GRÁFICO DE CATEGORÍAS */
-
+//Estilos de la gráfica de categorías 
 .category-list {
   display: flex;
   flex-direction: column;
@@ -278,8 +270,7 @@
   transition: width 0.3s ease;
 }
 
-/* GRÁFICO MENSUAL */
-
+//Gráfica del mes
 .monthly-chart {
   display: flex;
   justify-content: space-around;
@@ -330,8 +321,7 @@
   text-transform: capitalize;
 }
 
-/* CARGA Y ERRORES */
-
+//Estilos para mensajes de carga y errores 
 .loading-message {
   padding: 50px 20px;
   color: #788078;
@@ -364,8 +354,7 @@
   background: #405b46;
 }
 
-/* RESPONSIVE */
-
+/* Responsive tablet,móvil... */
 @media (max-width: 1100px) {
   .estadisticas-content {
     padding: 35px 30px 55px;

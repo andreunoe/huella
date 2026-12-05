@@ -1,6 +1,7 @@
 
-<app-header></app-header>
+<app-header></app-header> <!-- Cargamos la cabecera -->
 
+<!-- Contenido principal de la página -->
 <main class="login-page">
   <section class="login-card">
 
@@ -9,6 +10,7 @@
       <p>Inicia sesión y continúa explorando con Huella.</p>
     </div>
 
+    <!-- Formulario para iniciar sesión -->
     <form (ngSubmit)="iniciarSesion()">
 
       <div class="form-group">
@@ -43,6 +45,7 @@
     <!-- Mensaje de éxito -->
     <p *ngIf="mensajeExito" class="mensaje-exito"> {{ mensajeExito }} </p>
 
+    <!-- Botón para registro -->
     <p class="login-footer">
       ¿Todavía no tienes cuenta?
       <a routerLink="/registro">Crear una cuenta</a>

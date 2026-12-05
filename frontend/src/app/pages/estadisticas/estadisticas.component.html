@@ -3,67 +3,42 @@
 
 <div class="mi-huella-layout">
 
-  <!-- Menú lateral -->
+  <!-- Menú lateral con las opciones de un usuario rgistrado -->
   <aside class="sidebar">
 
-    <div class="sidebar-title">
-      Mi Huella
-    </div>
+    <div class="sidebar-title">Mi Huella</div>
 
     <nav class="sidebar-nav">
 
-      <a routerLink="/mi-perfil" routerLinkActive="active">
-        Mi perfil
-      </a>
-
-      <a routerLink="/mis-experiencias" routerLinkActive="active">
-        Mis experiencias
-      </a>
-
-      <a routerLink="/guardadas" routerLinkActive="active">
-        Guardadas
-      </a>
-
-      <a routerLink="/planificadas" routerLinkActive="active">
-        Planificadas
-      </a>
-
-      <a routerLink="/mis-colecciones" routerLinkActive="active">
-        Mis colecciones
-      </a>
-
-      <a routerLink="/estadisticas" routerLinkActive="active">
-        Estadísticas
-      </a>
-
-      <a routerLink="/configuracion" routerLinkActive="active">
-        Configuración
-      </a>
+      <a routerLink="/mi-perfil" routerLinkActive="active">Mi perfil</a>
+      <a routerLink="/mis-experiencias" routerLinkActive="active">Mis experiencias</a>
+      <a routerLink="/guardadas" routerLinkActive="active">Guardadas</a>
+      <a routerLink="/planificadas" routerLinkActive="active">Planificadas</a>
+      <a routerLink="/mis-colecciones" routerLinkActive="active">Mis colecciones</a>
+      <a routerLink="/estadisticas" routerLinkActive="active">Estadísticas</a>
+      <a routerLink="/configuracion" routerLinkActive="active">Configuración</a>
 
     </nav>
 
   </aside>
 
-  <!-- Contenido principal -->
+  <!-- Contenido principal de la página -->
   <main class="estadisticas-content">
 
     <div class="page-heading">
       <div>
         <span class="section-label">MI HUELLA</span>
         <h1>Mis estadísticas</h1>
-        <p>
-          Descubre cómo evoluciona tu actividad y revisa
-          los lugares y experiencias que has ido acumulando.
-        </p>
+        <p>Descubre cómo evoluciona tu actividad y revisa los lugares y experiencias que has ido acumulando</p>
       </div>
     </div>
 
-    <!-- Cargando -->
+    <!-- Creamos mensaje cargando -->
     <div class="loading-message" *ngIf="cargando">
       Cargando tus estadísticas...
     </div>
 
-    <!-- Error -->
+    <!-- Creamos mensaje error -->
     <div class="error-message" *ngIf="mensajeError">
       <p>{{ mensajeError }}</p>
 
@@ -77,7 +52,7 @@
 
     <div *ngIf="!cargando && !mensajeError">
 
-      <!-- ACTIVIDAD -->
+      <!-- FICHAS DE ACTIVIDAD -->
       <section class="statistics-section">
 
         <div class="section-heading">
@@ -90,7 +65,7 @@
         <div class="statistics-grid">
 
           <article class="stat-card">
-            <div class="stat-icon">✓</div>
+            <div class="stat-icon">✅</div>
             <div class="stat-information">
               <span class="stat-label">Experiencias realizadas</span>
               <strong class="stat-number">{{ totalRealizadas }}</strong>
@@ -98,7 +73,7 @@
           </article>
 
           <article class="stat-card">
-            <div class="stat-icon">♡</div>
+            <div class="stat-icon">❤️</div>
             <div class="stat-information">
               <span class="stat-label">Experiencias guardadas</span>
               <strong class="stat-number">{{ totalGuardadas }}</strong>
@@ -106,7 +81,7 @@
           </article>
 
           <article class="stat-card">
-            <div class="stat-icon">▣</div>
+            <div class="stat-icon">📅</div>
             <div class="stat-information">
               <span class="stat-label">Experiencias planificadas</span>
               <strong class="stat-number">{{ totalPlanificadas }}</strong>
@@ -114,7 +89,7 @@
           </article>
 
           <article class="stat-card">
-            <div class="stat-icon">▧</div>
+            <div class="stat-icon">🖼️</div>
             <div class="stat-information">
               <span class="stat-label">Fotografías</span>
               <strong class="stat-number">{{ totalFotos }}</strong>
@@ -141,7 +116,7 @@
         <div class="statistics-grid">
 
           <article class="stat-card">
-            <div class="stat-icon">◷</div>
+            <div class="stat-icon">⌛</div>
             <div class="stat-information">
               <span class="stat-label">Tiempo total</span>
               <strong class="stat-pending" *ngIf="tiempoTotal === null">
@@ -154,7 +129,7 @@
           </article>
 
           <article class="stat-card">
-            <div class="stat-icon">◴</div>
+            <div class="stat-icon">⏱️</div>
             <div class="stat-information">
               <span class="stat-label">Tiempo medio</span>
               <strong class="stat-pending" *ngIf="tiempoMedio === null">
@@ -167,7 +142,7 @@
           </article>
 
           <article class="stat-card">
-            <div class="stat-icon">⌁</div>
+            <div class="stat-icon">⛰️</div>
             <div class="stat-information">
               <span class="stat-label">Distancia total</span>
               <strong class="stat-pending" *ngIf="distanciaTotal === null">
@@ -180,7 +155,7 @@
           </article>
 
           <article class="stat-card">
-            <div class="stat-icon">↔</div>
+            <div class="stat-icon">🚵🏻</div>
             <div class="stat-information">
               <span class="stat-label">Distancia media</span>
               <strong class="stat-pending" *ngIf="distanciaMedia === null">
@@ -217,7 +192,7 @@
         <div class="statistics-grid discovery-grid">
 
           <article class="stat-card discovery-card">
-            <div class="stat-icon">⌖</div>
+            <div class="stat-icon">✈️</div>
             <div class="stat-information">
               <span class="stat-label">Lugares descubiertos</span>
               <strong class="stat-number">{{ lugaresDescubiertos }}</strong>
@@ -272,7 +247,7 @@
 
       </section>
 
-      <!-- EVOLUCIÓN MENSUAL -->
+      <!-- EVOLUCIÓN MES -->
       <section class="statistics-section">
 
         <div class="section-heading">

@@ -1,4 +1,4 @@
-
+//Importamos componentes de Angular, servicios...
 import { Component, OnInit } from '@angular/core';
 import {
   ExperienciasService,
@@ -13,18 +13,15 @@ import { HttpClient } from '@angular/common/http';
 })
 export class InicioComponent implements OnInit {
 
+  //Establecemos e iniciamos las variables principales
   title = 'Huella';
-
   mensajeBackend = 'Conectando con el backend...';
-
   experiencias: Experiencia[] = [];
-
   totalExperiencias = 0;
-
   mensajeError = '';
-
   terminoBusqueda = '';
 
+  //Creamos el constructor
   constructor(
     private http: HttpClient,
     private experienciasService: ExperienciasService
@@ -45,6 +42,7 @@ export class InicioComponent implements OnInit {
     this.cargarExperiencias();
   }
 
+  //Creamos la función para cargar las experiencias
   cargarExperiencias(): void {
 
     this.experienciasService.obtenerExperiencias()
@@ -63,10 +61,8 @@ export class InicioComponent implements OnInit {
       });
   }
 
-  buscarExperiencias(evento: Event): void {
-
+  buscarExperiencias(evento: Event): void { //Creamos la función para el buscador
     const campo = evento.target as HTMLInputElement;
-
     this.terminoBusqueda = campo.value;
   }
 

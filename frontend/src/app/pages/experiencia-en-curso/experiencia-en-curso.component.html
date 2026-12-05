@@ -1,0 +1,153 @@
+
+<app-header></app-header>
+
+<div class="pagina-experiencia">
+
+  <main class="contenido-experiencia">
+
+    <!-- Mensaje mientras recuperamos los datos del back -->
+    <div *ngIf="cargando" class="mensaje-cargando">
+      Cargando tu experiencia...
+    </div>
+
+    <!-- Mensaje por si ocurre algún error -->
+    <div *ngIf="!cargando && mensajeError" class="mensaje-error" role="alert">
+      {{ mensajeError }}
+    </div>
+
+    <!-- Contenido principal de la experiencia -->
+    <ng-container *ngIf="!cargando && !mensajeError && experiencia">
+
+      <!-- Elementos de la zona superior: controles y mapa -->
+      <section class="zona-principal">
+
+        <!-- Elementos del panel izquierdo: información y controles -->
+        <div class="panel-control">
+
+          <div class="cabecera-actividad">
+
+            <div class="informacion-actividad">
+              <h1>En curso</h1>
+
+              <p class="titulo-experiencia">
+                {{ titulo }}
+              </p>
+
+              <div class="contador">
+                {{ tiempoFormateado }}
+              </div>
+
+              <span class="etiqueta-tiempo">
+                Tiempo transcurrido
+              </span>
+            </div>
+
+            <div class="controles-actividad">
+
+                <!-- Botón para pausar una experiencia cuando ésta esté en curso -->
+                <button
+                    *ngIf="experiencia.estado === 'en_curso'"
+                    type="button"
+                    class="boton-pausar"
+                    [disabled]="procesando"
+                    (click)="pausar()"
+                    aria-label="Pausar experiencia"
+                    title="Pausar experiencia">
+                    <span aria-hidden="true">⏸️</span>
+                </button>
+
+                <!-- Botón para reanudar una experiencia que hayamos pausado -->
+                <button
+                    *ngIf="experiencia.estado === 'pausada'"
+                    type="button"
+                    class="boton-pausar"
+                    [disabled]="procesando"
+                    (click)="reanudar()"
+                    aria-label="Reanudar experiencia"
+                    title="Reanudar experiencia">
+                    <span aria-hidden="true">⏯️</span>
+                </button>
+
+                <!-- Botón para finalizar una experiencia -->
+                <button
+                    *ngIf="experiencia.estado === 'en_curso' || experiencia.estado === 'pausada'"
+                    type="button"
+                    class="boton-finalizar"
+                    [disabled]="procesando"
+                    (click)="finalizar()"
+                    aria-label="Finalizar experiencia"
+                    title="Finalizar experiencia">
+                    <span aria-hidden="true">⏹️</span>
+                </button>
+
+        </div>
+
+          </div>
+
+          <!-- Botones para añadir notas, ubicación o imágenes -->
+          <div class="acciones-registro">
+
+            <button type="button" class="boton-registro" disabled>
+              <span class="icono-registro" aria-hidden="true">📍</span>
+              <span>Ver ubicación</span>
+            </button>
+
+            <button type="button" class="boton-registro" disabled>
+              <span class="icono-registro" aria-hidden="true">📸</span>
+              <span>Nueva fotografía</span>
+            </button>
+
+            <button type="button" class="boton-registro" disabled>
+              <span class="icono-registro" aria-hidden="true">📝</span>
+              <span>Nueva nota</span>
+            </button>
+
+          </div>
+
+        </div>
+
+        <!-- Espacio reservado para el mapa -->
+        <section class="panel-mapa" aria-label="Mapa del recorrido">
+
+          <div class="mapa-placeholder">
+
+            <span class="icono-mapa" aria-hidden="true">🌍</span>
+
+            <h2>Tu recorrido</h2>
+            <p>
+              Aquí se mostrará el mapa con las posiciones
+              registradas durante tu experiencia.
+            </p>
+
+          </div>
+
+        </section>
+
+      </section>
+
+      <!-- Últimos registros de la experiencia -->
+      <section class="panel-registros">
+
+        <h2>Últimos registros</h2>
+
+        <div class="lista-registros">
+
+          <!-- Falta conectar los registros reales -->
+          <div class="registros-vacios">
+            <span aria-hidden="true">🕗</span>
+            <p>Todavía no has añadido registros a esta experiencia.</p>
+            <span>Aquí aparecerán tus fotografías, ubicaciones y notas.</span>
+          </div>
+
+        </div>
+
+      </section>
+
+    </ng-container>
+
+  </main>
+
+</div>
+
+
+

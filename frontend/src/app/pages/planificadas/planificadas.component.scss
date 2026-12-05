@@ -13,8 +13,7 @@
   padding: 42px 56px 80px;
 }
 
-/* Encabezado principal */
-
+//Encabezado principal de la página
 .encabezado-planificadas {
   display: flex;
   align-items: center;
@@ -44,18 +43,18 @@
   }
 }
 
-/* Botones */
-
+//Botones de la página
 .boton-todas {
   padding: 11px 19px;
   border: 1px solid #315d46;
-  border-radius: 7px;
-  background: transparent;
-  color: #315d46;
+  border-radius: 20px;
+  background: #315d46;
+  color: #ffffff;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   transition: background 0.2s, color 0.2s;
+  box-shadow: 0px 3px 5px #315d46;
 
   &:hover {
     background: #315d46;
@@ -63,8 +62,7 @@
   }
 }
 
-/* Encabezados de sección */
-
+//Encabezados del apartado
 .encabezado-seccion {
   display: flex;
   align-items: center;
@@ -87,8 +85,7 @@
   }
 }
 
-/* Calendario */
-
+//Calendario de experiencias planificadas
 .seccion-calendario {
   padding: 28px;
   border: 1px solid #e5e9e2;
@@ -253,8 +250,7 @@
   background: #fff;
 }
 
-/* Listado de experiencias */
-
+//Listado de experiencias 
 .seccion-listado {
   margin-top: 10px;
 }
@@ -394,8 +390,7 @@
   }
 }
 
-/* Estados de carga, error y lista vacía */
-
+//Mensajes de carga, error y lista vacía 
 .estado-pagina,
 .estado-vacio {
   padding: 35px 20px;
@@ -415,7 +410,7 @@
     margin: 0 0 9px;
     color: #315d46;
     font-family: 'Manrope', sans-serif;
-    font-size: 17px;
+    font-size: 18px;
   }
 
   p {
@@ -425,10 +420,7 @@
 }
 
 
-/* ==========================================
-   ESTRUCTURA GENERAL DE MI HUELLA
-========================================== */
-
+//Estructura
 .estructura-mi-huella {
   display: grid;
   grid-template-columns: 235px minmax(0, 1fr);
@@ -437,18 +429,15 @@
   margin: 0 auto;
 }
 
-/* ==========================================
-   MENÚ LATERAL
-========================================== */
-
+//Menú lateral
 .menu-mi-huella {
   padding: 42px 22px;
   border-right: 1px solid #e5e9e2;
-  background: #fff;
+  background: #245C45;
 
   h2 {
     margin: 0 0 27px 10px;
-    color: #263d32;
+    color: #ffffff;
     font-family: 'Manrope', sans-serif;
     font-size: 20px;
     font-weight: 700;
@@ -463,9 +452,8 @@
   nav a {
     display: block;
     padding: 13px 12px;
-    border-radius: 7px;
-    color: #68786c;
-    font-size: 13px;
+    color: #ffffff;
+    font-size: 14px;
     font-weight: 500;
     text-decoration: none;
     transition: background 0.2s, color 0.2s;
@@ -483,10 +471,7 @@
   }
 }
 
-/* ==========================================
-   CONTENIDO PRINCIPAL
-========================================== */
-
+//Contenido principal de página
 .pagina-planificadas {
   width: 100%;
   min-width: 0;
@@ -494,10 +479,7 @@
   padding: 42px 48px 80px;
 }
 
-/* ==========================================
-   BUSCADOR
-========================================== */
-
+//Buscador de experiencias planificadas
 .buscador-planificadas {
   margin-bottom: 30px;
 
@@ -557,10 +539,7 @@
   font-size: 23px;
 }
 
-/* ==========================================
-   TABLETAS
-========================================== */
-
+//Responsive Tablet
 @media (max-width: 900px) {
   .estructura-mi-huella {
     grid-template-columns: 190px minmax(0, 1fr);
@@ -575,10 +554,7 @@
   }
 }
 
-/* ==========================================
-   MÓVILES
-========================================== */
-
+//Responsive Móvil
 @media (max-width: 600px) {
   .estructura-mi-huella {
     display: block;
@@ -608,10 +584,7 @@
   }
 }
 
-/* ==========================================
-   CORRECCIÓN DEL DESBORDAMIENTO HORIZONTAL
-========================================== */
-
+//Corregimos desbordamiento del contenido
 .estructura-mi-huella,
 .estructura-mi-huella * {
   box-sizing: border-box;
@@ -661,10 +634,7 @@
 }
 
 
-/* =========================================
-   EDICIÓN DE FECHA DE EXPERIENCIAS
-========================================= */
-
+//Editar la fecha de una experiencia planificada
 .edicion-fecha-planificada {
   margin-top: 16px;
   padding: 14px;
@@ -759,8 +729,7 @@
 }
 
 
-/* Adaptación a tabletas */
-
+/* Responsive */
 @media (max-width: 900px) {
   .pagina-planificadas {
     padding: 35px 28px 60px;
@@ -785,8 +754,6 @@
     padding-left: 20px;
   }
 }
-
-/* Adaptación a móviles */
 
 @media (max-width: 600px) {
   .pagina-planificadas {

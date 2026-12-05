@@ -1,0 +1,113 @@
+
+/* Identidad visual */
+$verde: #245C45;
+$verde-oscuro: #183D30;
+$marfil: #F7F6F0;
+$blanco: #FFFFFF;
+$carbon: #202923;
+$linea: #DEDED8;
+
+/* Configuración general */
+:host {
+  display: block;
+  font-family: 'Inter', sans-serif;
+  color: $carbon;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* Footer para escritorio */
+.app-footer {
+  width: 100%;
+  background: $marfil;
+}
+
+.desktop-footer {
+  min-height: 100px;
+  padding: 18px 3.2%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border-top: 1px solid $linea;
+  background: $carbon;
+}
+
+.footer-brand {
+  display: flex;
+  align-items: center;
+}
+
+.footer-logo {
+  display: block;
+  width: auto;
+  height: 55px;
+  max-width: 220px;
+  object-fit: contain;
+}
+
+.copyright {
+  margin: 0;
+  color: $marfil;
+  font-size: 13px;
+  text-align: right;
+}
+
+/* Navegación móvil: oculta por defecto */
+.mobile-bottom-nav {
+  display: none;
+}
+
+/* Versión móvil */
+@media (max-width: 700px) {
+
+  /* Ocultamos el footer de escritorio */
+  .desktop-footer {
+    display: none;
+  }
+
+  /* Barra inferior fija */
+  .mobile-bottom-nav {
+    position: fixed;
+    z-index: 100;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    min-height: 78px;
+    padding: 8px 12px env(safe-area-inset-bottom);
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    background: $verde;
+  }
+
+  /* Accesos de navegación */
+  .mobile-bottom-nav a {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: $blanco;
+    font-size: 26px;
+  }
+
+  /* Botón central para añadir experiencia */
+  .mobile-bottom-nav .add-experience {
+    width: 55px;
+    height: 55px;
+    margin-top: 0;
+    border-radius: 50%;
+    background: $marfil;
+    color: $verde;
+    font-size: 38px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+  }
+}

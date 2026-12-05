@@ -1,30 +1,16 @@
 
-<app-header></app-header>
+<app-header></app-header> <!-- Cabecera -->
 
+<!-- Cuerpo de la página -->
 <main class="nueva-experiencia">
   <section class="formulario-contenedor">
 
     <h1>Nueva experiencia</h1>
 
-    <p class="introduccion">
-      Guarda una nueva experiencia y empieza a construir tu Huella.
-    </p>
+    <p class="introduccion">Guarda una nueva experiencia y empieza a construir tu Huella.</p>
 
+    <!-- Formulario para crear la nueva experiencia -->
     <form (ngSubmit)="crearExperiencia()">
-
-      <!-- Imagen 
-      <div class="campo">
-        <label for="imagen">Imagen de portada</label>
-        <input
-          type="file"
-          id="imagen"
-          name="imagen"
-          accept="image/*"
-          (change)="seleccionarImagen($event)"
-        >
-        <small>Selecciona una imagen para acompañar tu experiencia.</small>
-      </div>-->
-      <!-- Fotografías de la experiencia -->
       <div class="campo">
         <label for="imagenes">Fotografías de la experiencia</label>
 
@@ -133,14 +119,9 @@
 
       </div>
 
-      <!-- Mensajes -->
-      <p *ngIf="mensaje" class="mensaje-exito">
-        {{ mensaje }}
-      </p>
-
-      <p *ngIf="error" class="mensaje-error">
-        {{ error }}
-      </p>
+      <!-- Mensajes éxito y error -->
+      <p *ngIf="mensaje" class="mensaje-exito">{{ mensaje }}</p>
+      <p *ngIf="error" class="mensaje-error">{{ error }}</p>
 
     </form>
 

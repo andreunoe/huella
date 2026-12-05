@@ -1,20 +1,20 @@
 
 const jwt = require('jsonwebtoken');
 
-// Middleware para verificar el token JWT
+//Middleware para verificar el token JWT
 function verificarToken(req, res, next) {
 
-  // Obtener el token de la cabecera Authorization
+  //Obtenemos el token de la cabecera Authorization
   const authorization = req.headers.authorization;
 
-  // Comprobar que se ha enviado la cabecera
+  //Comprobamos que se ha enviado la cabecera
   if (!authorization) {
     return res.status(401).json({
       mensaje: 'Debes iniciar sesión para acceder a este recurso.'
     });
   }
 
-  // Comprobar que utiliza el formato Bearer
+  //Comprobamos que utiliza el formato Bearer
   const partes = authorization.split(' ');
 
   if (partes.length !== 2 || partes[0] !== 'Bearer') {
@@ -25,7 +25,7 @@ function verificarToken(req, res, next) {
 
   const token = partes[1];
 
-  // Comprobar que existe la clave secreta
+  //Comprobamos que existe una clave secreta
   if (!process.env.JWT_SECRET) {
     console.error('No se ha configurado JWT_SECRET.');
 
@@ -35,17 +35,14 @@ function verificarToken(req, res, next) {
   }
 
   try {
-
-    // Verificar la firma y la validez del token
+    //Verificamos la firma y la validez del token
     const datosUsuario = jwt.verify(
       token,
       process.env.JWT_SECRET
     );
-
-    // Guardar los datos del usuario en la petición
+    //Guardamos los datos del usuario en la petición
     req.usuario = datosUsuario;
-
-    // Continuar hacia la ruta solicitada
+    //Continuamos hacia la ruta solicitada
     next();
 
   } catch (error) {
@@ -57,5 +54,5 @@ function verificarToken(req, res, next) {
   }
 }
 
-// Exportar el middleware para utilizarlo en server.js
+//Exportamos el middleware para utilizarlo en server.js
 module.exports = verificarToken;

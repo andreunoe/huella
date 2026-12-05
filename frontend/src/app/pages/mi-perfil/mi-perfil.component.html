@@ -3,7 +3,7 @@
 
 <main class="mi-huella-layout">
 
-  <!-- Menú lateral -->
+  <!-- Menú lateral del usuario -->
   <aside class="menu-lateral">
     <h2>Mi Huella</h2>
 
@@ -27,7 +27,7 @@
       <p>Consulta tu actividad y gestiona tus datos personales.</p>
     </div>
 
-    <!-- Cargando perfil -->
+    <!-- Mensajes que indican cargando perfil -->
     <div *ngIf="cargando" class="mensaje-cargando">
       Cargando tu perfil...
     </div>
@@ -41,13 +41,10 @@
       <!-- Identidad del usuario -->
       <div class="perfil-identidad">
 
-        <div class="perfil-avatar">
-          {{ usuario.nombre ? usuario.nombre.charAt(0).toUpperCase() : 'H' }}
-        </div>
+        <div class="perfil-avatar">{{ usuario.nombre ? usuario.nombre.charAt(0).toUpperCase() : 'H' }}</div>
 
         <div class="datos-identidad">
           <h2>{{ usuario.nombre }}</h2>
-
           <p>
             Miembro desde:
             {{ usuario.fecha_creacion | date:'dd/MM/yyyy' }}
@@ -56,35 +53,29 @@
 
       </div>
 
-      <!-- Resumen de actividad -->
+      <!-- Resumen de una experiencia -->
       <section class="seccion-perfil">
 
         <h2>Mi actividad</h2>
-
-        <div *ngIf="cargandoResumen" class="mensaje-cargando">
-          Cargando estadísticas...
-        </div>
-
-        <div *ngIf="mensajeErrorResumen" class="mensaje error">
-          {{ mensajeErrorResumen }}
-        </div>
+        <div *ngIf="cargandoResumen" class="mensaje-cargando">Cargando estadísticas...</div>
+        <div *ngIf="mensajeErrorResumen" class="mensaje error">{{ mensajeErrorResumen }}</div>
 
         <div *ngIf="!cargandoResumen" class="estadisticas-perfil">
 
           <div class="estadistica-card">
-            <span class="estadistica-icono">✓</span>
+            <span class="estadistica-icono">✅</span>
             <strong>{{ totalRealizadas }}</strong>
             <span>Experiencias realizadas</span>
           </div>
 
           <div class="estadistica-card">
-            <span class="estadistica-icono">♡</span>
+            <span class="estadistica-icono">👍</span>
             <strong>{{ totalGuardadas }}</strong>
             <span>Experiencias guardadas</span>
           </div>
 
           <div class="estadistica-card">
-            <span class="estadistica-icono">▣</span>
+            <span class="estadistica-icono">📅</span>
             <strong>{{ totalPlanificadas }}</strong>
             <span>Experiencias planificadas</span>
           </div>
@@ -131,9 +122,7 @@
               >
             </div>
 
-            <div *ngIf="mensajeExito" class="mensaje exito">
-              {{ mensajeExito }}
-            </div>
+            <div *ngIf="mensajeExito" class="mensaje exito">{{ mensajeExito }}</div>
 
             <div class="acciones">
               <button type="submit" [disabled]="guardando">
@@ -177,13 +166,9 @@
                 [alt]="'Fotografía de ' + experiencia.titulo"
               >
 
-              <div
-                *ngIf="!experiencia.fotos || experiencia.fotos.length === 0"
-                class="sin-imagen"
-              >
+              <div *ngIf="!experiencia.fotos || experiencia.fotos.length === 0" class="sin-imagen">
                 <span>Sin fotografía</span>
               </div>
-
             </div>
 
             <div class="experiencia-info">
@@ -193,14 +178,8 @@
               </span>
 
               <h3>{{ experiencia.titulo }}</h3>
-
-              <p *ngIf="experiencia.ubicacion">
-                {{ experiencia.ubicacion }}
-              </p>
-
-              <span class="experiencia-fecha">
-                {{ experiencia.fecha_creacion | date:'dd/MM/yyyy' }}
-              </span>
+              <p *ngIf="experiencia.ubicacion">{{ experiencia.ubicacion }}</p>
+              <span class="experiencia-fecha">{{ experiencia.fecha_creacion | date:'dd/MM/yyyy' }}</span>
 
             </div>
 

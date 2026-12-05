@@ -1,4 +1,4 @@
-
+//Importamos componentes y servicios
 import { Component } from '@angular/core';
 import { UsuariosService } from '../../services/usuarios.service';
 
@@ -9,56 +9,54 @@ import { UsuariosService } from '../../services/usuarios.service';
 })
 export class LoginComponent {
 
-  // Datos introducidos por el usuario
+  //Datos introducidos por el usuario
   email = '';
   password = '';
 
-  // Mensajes para informar al usuario
+  //Mensajes UX
   mensajeError = '';
   mensajeExito = '';
 
-  // Indica si se está procesando el inicio de sesión
+  //Indicamos si se está procesando el inicio de sesión
   iniciandoSesion = false;
 
-  // Inyectamos el servicio de usuarios
+  //Cargamos el servicio de usuarios
   constructor(private usuariosService: UsuariosService) {}
 
-  // Función que se ejecuta al enviar el formulario
+  //Creamos la función que se ejecuta al enviar el formulario
   iniciarSesion(): void {
 
-    // Limpiamos los mensajes anteriores
+    //Limpiamos los mensajes anteriores
     this.mensajeError = '';
     this.mensajeExito = '';
 
-    // Comprobamos que los campos estén completos
+    //Comprobamos que los campos estén completos
     if (!this.email.trim() || !this.password) {
       this.mensajeError = 'Introduce tu correo electrónico y contraseña.';
       return;
     }
 
-    // Evitamos envíos repetidos
+    //Evitamos que los envíos puedan estar repetidos
     if (this.iniciandoSesion) {
       return;
     }
 
     this.iniciandoSesion = true;
 
-    // Preparamos los datos que enviaremos al backend
+    //Preparamos los datos que enviaremos al back
     const datos = {
       email: this.email.trim(),
       password: this.password
     };
 
-    // Enviamos las credenciales al backend
+    //Enviamos las credenciales al backend
     this.usuariosService.iniciarSesion(datos).subscribe({
 
-      // Si el inicio de sesión es correcto
+      //Si el inicio de sesión es correcto
       next: (respuesta) => {
+        localStorage.setItem('huella_token', respuesta.token); //Guardamos el token JWT en el almacenamiento local
 
-        // Guardamos el token JWT en el almacenamiento local
-        localStorage.setItem('huella_token', respuesta.token);
-
-        // Guardamos los datos públicos del usuario
+        //Guardamos los datos públicos del usuario
         localStorage.setItem(
           'huella_usuario',
           JSON.stringify(respuesta.usuario)
@@ -71,7 +69,7 @@ export class LoginComponent {
         console.log('Usuario autenticado:', respuesta.usuario);
       },
 
-      // Si se produce algún error
+      //Si se produce algún error, mostramos los correspondientes mensajes
       error: (error) => {
 
         if (error.status === 401) {

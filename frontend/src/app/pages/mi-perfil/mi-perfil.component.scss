@@ -12,12 +12,12 @@
   color: #293b30;
 }
 
-/* Menú lateral */
+//Menú lateral 
 .menu-lateral {
   width: 250px;
   flex-shrink: 0;
   padding: 35px 22px;
-  background: #eef2e9;
+  background: #245C45;
   border-right: 1px solid #e0e6dc;
 }
 
@@ -25,7 +25,7 @@
   margin: 0 0 30px;
   font-size: 21px;
   font-weight: 700;
-  color: #345b43;
+  color: #ffffff;
 }
 
 .menu-lateral nav {
@@ -36,8 +36,7 @@
 
 .menu-lateral nav a {
   padding: 12px 15px;
-  border-radius: 9px;
-  color: #536458;
+  color: #ffffff;
   text-decoration: none;
   font-size: 14px;
   transition: background 0.2s, color 0.2s;
@@ -54,7 +53,7 @@
   font-weight: 700;
 }
 
-/* Contenido principal */
+//Contenido principal 
 .contenido-principal {
   flex: 1;
   min-width: 0;
@@ -86,7 +85,7 @@
   line-height: 1.6;
 }
 
-/* Tarjeta del perfil */
+//Tarjeta del perfil 
 .perfil-card {
   max-width: 650px;
   padding: 35px;
@@ -132,7 +131,7 @@
   background: #edf0ea;
 }
 
-/* Campos del formulario */
+//Campos del formulario 
 .campo {
   display: flex;
   flex-direction: column;
@@ -165,7 +164,7 @@
   box-shadow: 0 0 0 3px rgba(120, 155, 124, 0.12);
 }
 
-/* Información de la cuenta */
+//Información de la cuenta del usuario
 .informacion-cuenta {
   display: flex;
   justify-content: space-between;
@@ -183,7 +182,7 @@
   font-weight: 600;
 }
 
-/* Botón */
+//Botones
 .acciones {
   display: flex;
   justify-content: flex-end;
@@ -193,7 +192,7 @@
 .acciones button {
   padding: 13px 23px;
   border: none;
-  border-radius: 9px;
+  border-radius: 20px;
   background: #456b4c;
   color: #ffffff;
   font-family: inherit;
@@ -201,6 +200,7 @@
   font-weight: 700;
   cursor: pointer;
   transition: background 0.2s;
+  box-shadow: 0px 5px 10px #293b30;
 }
 
 .acciones button:hover:not(:disabled) {
@@ -212,7 +212,7 @@
   cursor: not-allowed;
 }
 
-/* Mensajes */
+//Mensajes
 .mensaje {
   margin: 15px 0;
   padding: 12px 15px;
@@ -237,7 +237,7 @@
 }
 
 
-/* Identidad del usuario */
+//Identidad del usuario registrado
 .perfil-identidad {
   display: flex;
   align-items: center;
@@ -262,7 +262,7 @@
   font-size: 13px;
 }
 
-/* Secciones del perfil */
+//Secciones del perfil 
 .seccion-perfil {
   margin-bottom: 40px;
 }
@@ -284,7 +284,7 @@
   font-size: 13px;
 }
 
-/* Fichas de estadísticas */
+//Fichas con las estadísticas 
 .estadisticas-perfil {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -299,10 +299,10 @@
   gap: 9px;
   min-height: 135px;
   padding: 22px;
-  background: #ffffff;
+  background: #245C45;
   border: 1px solid #e7ebe3;
   border-radius: 14px;
-  box-shadow: 0 4px 15px rgba(48, 71, 51, 0.035);
+  box-shadow: 0 4px 25px rgba(48, 71, 51, 0.035);
 }
 
 .estadistica-icono {
@@ -318,22 +318,22 @@
 }
 
 .estadistica-card strong {
-  color: #345b43;
+  color: #ffffff;
   font-size: 29px;
   font-weight: 700;
 }
 
 .estadistica-card > span:last-child {
-  color: #788579;
+  color: #ffffff;
   font-size: 12px;
 }
 
-/* Tarjeta del formulario */
+//Formulario fondo
 .perfil-card {
   max-width: 100%;
 }
 
-/* Últimas experiencias */
+//Apartado de últimas experiencias 
 .ultimas-experiencias {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -416,7 +416,7 @@
   font-size: 13px;
 }
 
-/* Adaptación a tablets */
+/* Responsive tablet */
 @media (max-width: 850px) {
   .estadisticas-perfil,
   .ultimas-experiencias {
@@ -424,7 +424,7 @@
   }
 }
 
-/* Adaptación a móviles */
+/* Responsive móviles */
 @media (max-width: 550px) {
   .perfil-identidad {
     gap: 14px;
@@ -449,7 +449,7 @@
 }
 
 
-/* Adaptación a móviles */
+/* Responsive */
 @media (max-width: 850px) {
   .mi-huella-layout {
     flex-direction: column;

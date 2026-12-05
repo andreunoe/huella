@@ -1,9 +1,4 @@
 
-/* =========================================
-   HEADER DE HUELLA
-   Estilos compartidos entre las páginas
-   ========================================= */
-
 /* Identidad visual */
 $verde: #245C45;
 $verde-oscuro: #183D30;
@@ -12,14 +7,11 @@ $marfil: #F7F6F0;
 $blanco: #FFFFFF;
 $carbon: #202923;
 
-/* Tipografías */
+//Tipografías
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
 
 
-/* =========================================
-   CABECERA
-   ========================================= */
-
+//Cabcera
 :host {
   display: block;
   font-family: 'Inter', sans-serif;
@@ -41,7 +33,7 @@ $carbon: #202923;
   gap: 12px;
   flex-shrink: 0;
 }
-
+/*
 .brand-icon {
   width: 62px;
   height: 62px;
@@ -74,6 +66,15 @@ $carbon: #202923;
   font-size: 10px;
   color: $carbon;
 }
+*/
+//Logotipo de Huella
+.brand-logo {
+  display: block;
+  width: auto;
+  height: 72px;
+  max-width: 240px;
+  object-fit: contain;
+}
 
 .main-nav {
   display: flex;
@@ -94,24 +95,8 @@ $carbon: #202923;
   color: $ocre;
 }
 
-/*.profile-link {
-  width: 54px;
-  height: 54px;
-  margin-left: 35px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background: $verde;
-  color: $blanco;
-  font-size: 30px;
-  text-decoration: none;
-}*/
 
-/* =========================================
-   PERFIL Y MENÚ DESPLEGABLE
-   ========================================= */
-
+//Perfil desplegable de opciones
 .profile-container {
   position: relative;
   margin-left: 35px;
@@ -179,9 +164,7 @@ $carbon: #202923;
 }
 
 
-/* =========================================
-   TABLETS
-   ========================================= */
+/* Respponsive tablet */
 
 @media (max-width: 1050px) {
 
@@ -195,10 +178,7 @@ $carbon: #202923;
 }
 
 
-/* =========================================
-   MÓVIL
-   ========================================= */
-
+/* Responsive móvil */
 @media (max-width: 700px) {
 
   .app-header {
@@ -209,7 +189,7 @@ $carbon: #202923;
   .brand {
     gap: 8px;
   }
-
+  /*
   .brand-icon {
     width: 43px;
     height: 43px;
@@ -222,6 +202,10 @@ $carbon: #202923;
 
   .brand-description {
     font-size: 8px;
+  }*/
+  .brand-logo {
+    height: 56px;
+    max-width: 190px;
   }
 
   .main-nav,

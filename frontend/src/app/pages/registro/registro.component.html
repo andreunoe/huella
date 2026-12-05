@@ -1,5 +1,5 @@
-<app-header></app-header>
-
+<app-header></app-header> <!-- Cabecera -->
+<!-- Cuerpo de la página -->
 <main class="registro-page">
   <section class="registro-card">
 
@@ -8,6 +8,7 @@
       <p>Crea tu cuenta y empieza a guardar tus experiencias al aire libre.</p>
     </div>
 
+    <!-- Formulario de registro -->
     <form (ngSubmit)="registrarUsuario()" #formulario="ngForm">
 
       <div class="form-group">
@@ -57,19 +58,11 @@
       </div>
 
       <!-- Mensaje de error -->
-      <p class="mensaje-error" *ngIf="mensajeError" role="alert">
-        {{ mensajeError }}
-      </p>
-
+      <p class="mensaje-error" *ngIf="mensajeError" role="alert">{{ mensajeError }}</p>
       <!-- Mensaje de registro correcto -->
-      <p class="mensaje-exito" *ngIf="mensajeExito" role="status">
-        {{ mensajeExito }}
-      </p>
-
-      <button type="submit" [disabled]="registrando">
-        {{ registrando ? 'Creando cuenta...' : 'Crear cuenta' }}
-      </button>
-
+      <p class="mensaje-exito" *ngIf="mensajeExito" role="status">{{ mensajeExito }}</p>
+      <!-- Mensaje de estasdo -->
+      <button type="submit" [disabled]="registrando">{{ registrando ? 'Creando cuenta...' : 'Crear cuenta' }}</button>
     </form>
 
     <p class="registro-footer">

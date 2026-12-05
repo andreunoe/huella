@@ -1,9 +1,9 @@
-
+//Importamos componentes, observables...
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-// Datos de una colección
+//Datos de una colección
 export interface Coleccion {
   id: number;
   usuario_id: number;
@@ -13,7 +13,7 @@ export interface Coleccion {
   total_experiencias?: number;
 }
 
-// Datos de una experiencia incluida en una colección
+//Datos de una experiencia incluida en una colección
 export interface ExperienciaColeccion {
   id: number;
   usuario_id: number;
@@ -34,7 +34,7 @@ export interface ExperienciaColeccion {
   fecha_agregada: string;
 }
 
-// Respuesta al consultar el detalle de una colección
+//Respuesta al consultar el detalle de una colección
 export interface DetalleColeccion {
   coleccion: Coleccion;
   total: number;
@@ -46,18 +46,18 @@ export interface DetalleColeccion {
 })
 export class ColeccionesService {
 
-  private apiUrl = 'http://localhost:3000/api/colecciones';
+  private apiUrl = 'http://localhost:3000/api/colecciones'; //Indicamos la dirección de las colecciones
 
   constructor(private http: HttpClient) {}
 
-  // Obtener las colecciones del usuario
+  //Obtenemos las colecciones del usuario
   obtenerColecciones(): Observable<any> {
     const headers = this.obtenerHeaders();
 
     return this.http.get<any>(this.apiUrl, { headers });
   }
 
-  // Obtener el detalle de una colección
+  //Obtenemos el detalle de una colección
   obtenerColeccionPorId(id: number): Observable<DetalleColeccion> {
     const headers = this.obtenerHeaders();
 
@@ -67,7 +67,7 @@ export class ColeccionesService {
     );
   }
 
-  // Crear una colección
+  //Crea mos una colección
   crearColeccion(datos: {
     nombre: string;
     descripcion: string;
@@ -81,7 +81,7 @@ export class ColeccionesService {
     );
   }
 
-  // Añadir una experiencia a una colección
+  //Añadimos una experiencia a una colección
   agregarExperiencia(
     coleccionId: number,
     experienciaId: number
@@ -95,7 +95,7 @@ export class ColeccionesService {
     );
   }
 
-  // Quitar una experiencia de una colección
+  //Eliminamos una experiencia de una colección
   quitarExperiencia(
     coleccionId: number,
     experienciaId: number
@@ -108,7 +108,7 @@ export class ColeccionesService {
     );
   }
 
-  // Eliminar una colección
+  //Eliminamos una colección
   eliminarColeccion(id: number): Observable<any> {
     const headers = this.obtenerHeaders();
 
@@ -118,7 +118,7 @@ export class ColeccionesService {
     );
   }
 
-  // Obtener las cabeceras con el token de autenticación
+  //Obtenemos las cabeceras con el token de autenticación del usuario que ha iniciado la sesión
   private obtenerHeaders(): HttpHeaders {
     const token = localStorage.getItem('huella_token');
 

@@ -1,6 +1,6 @@
 <header class="app-header">
 
-  <!-- Logotipo y nombre de Huella -->
+  <!-- Logotipo y nombre de Huella 
   <a routerLink="/" class="brand" aria-label="Huella, página de inicio">
     <div class="brand-icon" aria-hidden="true">H</div>
 
@@ -10,6 +10,13 @@
         Diario visual de exploración
       </span>
     </div>
+  </a>-->
+  <!-- Logotipo de Huella -->
+  <a routerLink="/" class="brand" aria-label="Huella, página de inicio">
+    <img
+        src="assets/huella_logo.png"
+        alt="Huella - Diario visual de exploración"
+        class="brand-logo">
   </a>
 
   <!-- Navegación de escritorio -->
@@ -30,7 +37,7 @@
     aria-label="Abrir menú de perfil"
     [attr.aria-expanded]="menuAbierto"
     (click)="alternarMenu()">
-    <span aria-hidden="true">●</span>
+    <span aria-hidden="true">🧑</span>
   </button>
 
   <!-- Si no hay sesión iniciada -->
@@ -39,10 +46,10 @@
     routerLink="/login"
     class="profile-link"
     aria-label="Iniciar sesión">
-    <span aria-hidden="true">●</span>
+    <span aria-hidden="true">👤</span>
   </a>
 
-  <!-- Menú desplegable -->
+  <!-- Menú desplegable del icono del perfil -->
   <div class="profile-dropdown" *ngIf="sesionIniciada && menuAbierto">
 
     <button

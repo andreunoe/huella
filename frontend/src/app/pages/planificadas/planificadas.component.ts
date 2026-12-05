@@ -1,13 +1,11 @@
-
+//Importamos componentes, servicios...
 import { Component, OnInit } from '@angular/core';
-
-// Importamos el servicio y la interfaz de las experiencias.
 import {
   ExperienciasService,
   Experiencia
 } from '../../services/experiencias.service';
 
-// Representa cada día que mostraremos en el calendario.
+//Representamos cada día que mostraremos en el calendario
 interface DiaCalendario {
   fecha: Date;
   numero: number;
@@ -24,56 +22,43 @@ interface DiaCalendario {
 })
 export class PlanificadasComponent implements OnInit {
 
-  // Lista completa de experiencias planificadas.
+  //Vector de lista completa de experiencias planificadas
   experiencias: Experiencia[] = [];
-
-  // Controla el estado de carga de los datos.
+  //Controlamos el estado de los datos
   cargando = false;
-
-  // Mensaje que mostraremos si ocurre algún error.
+  //Mensaje que mostraremos si ocurre algún error
   mensajeError = '';
-
-  // Mes que estamos visualizando en el calendario.
-  // Inicialmente será el mes actual.
+  // Mes que estamos visualizando en el calendario. Inicialmente, el actual
   mesActual: Date = new Date();
-
-  // Array que contendrá los días visibles del calendario.
+  //Array que contendrá los días visibles del calendario
   diasCalendario: DiaCalendario[] = [];
-
-  // Fecha seleccionada por el usuario.
-  // Será null cuando no haya ningún día seleccionado.
+  // Fecha seleccionada por el usuario, que será null cuando no haya ningún día seleccionado
   fechaSeleccionada: string | null = null;
-
-  // Texto que introduce el usuario en el buscador.
+  //Texto que introduce el usuario en el buscador
   textoBusqueda = '';
-
-  // Identificador de la experiencia cuya fecha estamos editando.
+  //Identificador de la experiencia cuya fecha estamos editando
   experienciaEditandoId: number | null = null;
-
-  // Fecha que se está introduciendo en el formulario.
+  //Fecha que se está introduciendo en el formulario
   nuevaFechaPrevista = '';
-
-  // Mensaje para informar del resultado de la actualización.
+  //Mensaje para informar del resultado de la actualización
   mensajeActualizacion = '';
-
-  // Identificador de la experiencia que se está actualizando.
+  //Id de la experiencia que se está actualizando
   actualizandoFechaId: number | null = null;
-
-  // Fecha mínima permitida: hoy, en formato YYYY-MM-DD.
+  //Fecha mínima permitida: hoy, en formato YYYY-MM-DD
   fechaMinima = this.convertirFechaAClave(new Date());
 
 
-  // Constructor: inyectamos el servicio de experiencias.
+  //Creamos el constructor con el servicio de las experiencias
   constructor(
     private experienciasService: ExperienciasService
   ) {}
 
-  // Al iniciar el componente cargamos los datos y el calendario.
+  //Al iniciar el componente, cargamos los datos y el calendario
   ngOnInit(): void {
     this.cargarExperienciasPlanificadas();
   }
 
-  // Solicita al backend las experiencias planificadas del usuario.
+  //Solicitamos al backend las experiencias planificadas del usuario
   cargarExperienciasPlanificadas(): void {
 
     this.cargando = true;
@@ -81,18 +66,17 @@ export class PlanificadasComponent implements OnInit {
 
     this.experienciasService.obtenerExperienciasPlanificadas().subscribe({
 
-      // Si la petición funciona, almacenamos las experiencias.
+      //Si la petición funciona, almacenamos las experiencias
       next: (respuesta) => {
 
         this.experiencias = respuesta.experiencias;
 
-        // Una vez recibidos los datos, generamos el calendario.
+        //Cuando hemos recibidos los datos, generamos el calendario
         this.generarCalendario();
-
         this.cargando = false;
       },
 
-      // Si ocurre un error, mostramos un mensaje.
+      //Si ocurre un error, mostramos un mensaje
       error: (error) => {
 
         console.error(
@@ -108,26 +92,20 @@ export class PlanificadasComponent implements OnInit {
     });
   }
 
-  // Genera los días que aparecerán en el calendario.
+  //Creamos la función para generar los días que aparecerán en el calendario
   generarCalendario(): void {
 
     const año = this.mesActual.getFullYear();
     const mes = this.mesActual.getMonth();
-
-    // Primer día del mes que estamos visualizando.
+    //Primer día del mes que estamos visualizando
     const primerDiaMes = new Date(año, mes, 1);
-
-    // Calculamos el desplazamiento para que la semana
-    // comience en lunes en lugar de domingo.
+    //Calculamos el desplazamiento para que la semana comience en lunes en lugar de domingo
     const desplazamiento = (primerDiaMes.getDay() + 6) % 7;
-
-    // Primer día visible del calendario.
+    //Primer día visible del calendario
     const fechaInicio = new Date(año, mes, 1 - desplazamiento);
-
-    // Obtenemos la fecha de hoy.
+    //Obtenemos la fecha de hoy
     const hoy = new Date();
-
-    // Preparamos un array con las fechas que tienen experiencias.
+    //Preparamos un vector con las fechas que tienen experiencias
     const fechasConExperiencias = new Set(
       this.experiencias
         .filter(experiencia => experiencia.fecha_prevista)
@@ -136,36 +114,35 @@ export class PlanificadasComponent implements OnInit {
         )
     );
 
-    // Vaciamos el calendario anterior.
-    this.diasCalendario = [];
+    this.diasCalendario = []; //Vaciamos el calendario anterior
 
-    // Generamos 42 días para completar seis semanas.
+    //Generamos 42 días para completar seis semanas
     for (let i = 0; i < 42; i++) {
 
       const fecha = new Date(fechaInicio);
       fecha.setDate(fechaInicio.getDate() + i);
 
-      // Convertimos la fecha a un formato YYYY-MM-DD.
+      //Convertimos la fecha a formato YYYY-MM-DD
       const claveFecha = this.convertirFechaAClave(fecha);
 
-      // Comprobamos si el día pertenece al mes visualizado.
+      //Comprobamos si el día pertenece al mes visualizado
       const esMesActual =
         fecha.getMonth() === mes &&
         fecha.getFullYear() === año;
 
-      // Comprobamos si el día corresponde a hoy.
+      //Comprobamos si el día corresponde a hoy
       const esHoy =
         claveFecha === this.convertirFechaAClave(hoy);
 
-      // Comprobamos si hay experiencias previstas para ese día.
+      //Comprobamos si hay experiencias previstas para ese día
       const tieneExperiencias =
         fechasConExperiencias.has(claveFecha);
 
-      // Comprobamos si el usuario ha seleccionado ese día.
+      //Comprobamos si el usuario ha seleccionado ese día
       const esSeleccionado =
         claveFecha === this.fechaSeleccionada;
 
-      // Añadimos el día al calendario.
+      //Añadimos el día en el calendario
       this.diasCalendario.push({
         fecha,
         numero: fecha.getDate(),
@@ -177,35 +154,27 @@ export class PlanificadasComponent implements OnInit {
     }
   }
 
-  // Convierte un objeto Date en una cadena YYYY-MM-DD
-  // utilizando la fecha local del navegador.
+  //Convertimos un objeto Date en una cadena YYYY-MM-DD con la fecha local del navegador
   convertirFechaAClave(fecha: Date): string {
-
     const año = fecha.getFullYear();
-
     const mes = String(fecha.getMonth() + 1).padStart(2, '0');
-
     const dia = String(fecha.getDate()).padStart(2, '0');
-
     return `${año}-${mes}-${dia}`;
   }
 
-    // Obtiene la fecha prevista en formato YYYY-MM-DD.
-  // Si el backend devuelve una fecha con hora UTC,
-  // convertimos esa hora a la fecha local de calendario.
+  //Creamos la función para obtiener la fecha prevista en formato YYYY-MM-DD, y si el backend devuelve una fecha con hora UTC, convertimos esa hora a la fecha local de calendario
   obtenerClaveFecha(fecha: string): string {
 
     if (!fecha) {
       return '';
     }
 
-    // Si recibimos una fecha sin hora, no necesita conversión.
+    //Si recibimos una fecha sin hora, ésta no necesita conversión
     if (/^\d{4}-\d{2}-\d{2}$/.test(fecha)) {
       return fecha;
     }
 
-    // Si recibimos una fecha ISO con hora,
-    // extraemos sus componentes y evitamos usar Date.
+    //Si recibimos una fecha ISO con hora, extraemos los componentes y evitamos usar Date.
     const coincidencia = fecha.match(
       /^(\d{4})-(\d{2})-(\d{2})T/
     );
@@ -225,22 +194,20 @@ export class PlanificadasComponent implements OnInit {
     return fecha.substring(0, 10);
   }
 
-  // Permite seleccionar un día del calendario.
+  //Creamos el método que nos permite seleccionar un día del calendario
   seleccionarDia(fecha: Date): void {
 
     this.fechaSeleccionada = this.convertirFechaAClave(fecha);
-
-    // Actualizamos el calendario para reflejar la selección.
-    this.generarCalendario();
+    this.generarCalendario(); //Actualizamos el calendario para reflejar la selección
   }
 
 
-  // Abre el formulario para editar la fecha prevista.
+  //Creamos la función para abrir el formulario para editar la fecha prevista
   editarFechaPrevista(experiencia: Experiencia): void {
 
     this.experienciaEditandoId = experiencia.id;
 
-    // Recuperamos la fecha actual sin conversiones de zona horaria.
+    //Recuperamos la fecha actual 
     this.nuevaFechaPrevista = experiencia.fecha_prevista
       ? experiencia.fecha_prevista.substring(0, 10)
       : '';
@@ -248,7 +215,7 @@ export class PlanificadasComponent implements OnInit {
     this.mensajeActualizacion = '';
   }
 
-  // Cancela la edición de la fecha.
+  //Cancelamos la edición de la fecha
   cancelarEdicionFecha(): void {
 
     this.experienciaEditandoId = null;
@@ -256,7 +223,7 @@ export class PlanificadasComponent implements OnInit {
     this.mensajeActualizacion = '';
   }
 
-  // Guarda la nueva fecha prevista en el backend.
+  //Guardamos la nueva fecha prevista en el back
   guardarFechaPrevista(experiencia: Experiencia): void {
 
     if (!this.nuevaFechaPrevista) {
@@ -274,8 +241,7 @@ export class PlanificadasComponent implements OnInit {
     ).subscribe({
 
       next: () => {
-
-        // Actualizamos la fecha en la lista sin recargar la página.
+        //Actualizamos la fecha en la lista 
         experiencia.fecha_prevista = this.nuevaFechaPrevista;
 
         this.mensajeActualizacion =
@@ -284,12 +250,11 @@ export class PlanificadasComponent implements OnInit {
         this.experienciaEditandoId = null;
         this.actualizandoFechaId = null;
         this.nuevaFechaPrevista = '';
-
-        // Actualizamos los días marcados en el calendario.
+        //Actualizamos los días marcados en el calendario
         this.generarCalendario();
       },
 
-      error: (error) => {
+      error: (error) => { //Mensajes de error
 
         console.error(
           'Error al actualizar la fecha:',
@@ -306,50 +271,45 @@ export class PlanificadasComponent implements OnInit {
   }
 
 
-  // Elimina la selección y vuelve a mostrar todas las experiencias.
+  //Eliminamos la selección y vuelve a mostrar todas las experiencias
   mostrarTodas(): void {
-
     this.fechaSeleccionada = null;
-
     this.generarCalendario();
   }
 
-  // Retrocede un mes en el calendario.
+  //Retrocedemos un mes en el calendario
   mesAnterior(): void {
-
     this.mesActual = new Date(
       this.mesActual.getFullYear(),
       this.mesActual.getMonth() - 1,
       1
     );
 
-    // Al cambiar de mes eliminamos el filtro anterior.
+    //Al cambiar de mes, eliminamos el filtro anterior
     this.mostrarTodas();
   }
 
-  // Avanza un mes en el calendario.
+  //Avanzamos un mes en el calendario
   mesSiguiente(): void {
-
     this.mesActual = new Date(
       this.mesActual.getFullYear(),
       this.mesActual.getMonth() + 1,
       1
     );
 
-    // Al cambiar de mes eliminamos el filtro anterior.
+    //Si cambiamos de mes, eliminamos el filtro anterior
     this.mostrarTodas();
   }
 
-  // Devuelve únicamente las experiencias correspondientes
-  // al día seleccionado.
+  //Devuelve las experiencias correspondientes al día que hemos seleccionado en el calendario
   get experienciasFiltradas(): Experiencia[] {
 
-    // Si no hay ningún día seleccionado, devolvemos todas.
+    //Si no hay ningún día seleccionado, las devolvemos todas
     if (!this.fechaSeleccionada) {
       return this.experiencias;
     }
 
-    // Filtramos las experiencias por su fecha prevista.
+    //Filtramos las experiencias por su fecha prevista
     return this.experiencias.filter(experiencia => {
 
       if (!experiencia.fecha_prevista) {
@@ -361,22 +321,16 @@ export class PlanificadasComponent implements OnInit {
     });
   }
 
-  // Filtra las experiencias por el texto del buscador.
-  // La búsqueda se realiza sobre título, ubicación y categoría.
+  //Filtramos las experiencias por el texto del buscador. La búsqueda se realiza sobre título, ubicación y categoría.
   get experienciasBuscadas(): Experiencia[] {
 
-    // Convertimos el texto a minúsculas y eliminamos espacios
-    // innecesarios al principio y al final.
+    //Convertimos el texto a minúsculas y eliminamos espacios al principio-final
     const texto = this.textoBusqueda.trim().toLowerCase();
 
-    // Aplicamos la búsqueda sobre las experiencias que ya
-    // están filtradas por fecha, si existe una fecha seleccionada.
+    //Aplicamos la búsqueda sobre las experiencias que ya están filtradas por fecha
     return this.experienciasFiltradas.filter(experiencia => {
-
       const titulo = (experiencia.titulo || '').toLowerCase();
-
       const ubicacion = (experiencia.ubicacion || '').toLowerCase();
-
       const categoria = (experiencia.categoria || '').toLowerCase();
 
       return titulo.includes(texto) ||
@@ -385,7 +339,7 @@ export class PlanificadasComponent implements OnInit {
     });
   }
 
-  // Devuelve el nombre del mes y el año para el encabezado.
+  //Devolvemos el nombre del mes y el año 
   get nombreMesActual(): string {
 
     return this.mesActual.toLocaleDateString('es-ES', {

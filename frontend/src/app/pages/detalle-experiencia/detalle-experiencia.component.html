@@ -3,7 +3,7 @@
 
 <main class="detalle-page">
 
-  <!-- Estado de carga -->
+  <!-- Cargamos el mensaje con el estado de carga -->
   <div class="mensaje-estado" *ngIf="cargando">
     Cargando experiencia...
   </div>
@@ -61,12 +61,12 @@
         <div class="datos-experiencia">
 
           <p *ngIf="experiencia.ubicacion">
-            <span aria-hidden="true">⌖</span>
+            <span aria-hidden="true">📍</span>
             {{ experiencia.ubicacion }}
           </p>
 
           <p>
-            <span aria-hidden="true">●</span>
+            <span aria-hidden="true">📋</span>
             {{ experiencia.usuario_nombre }}
           </p>
 
@@ -86,19 +86,19 @@
         <div class="resumen-indicadores">
 
             <div class="indicador">
-                <span class="indicador-icono" aria-hidden="true">↗</span>
+                <span class="indicador-icono" aria-hidden="true">📈</span>
                 <span class="indicador-valor">—</span>
                 <span class="indicador-titulo">Distancia</span>
             </div>
 
             <div class="indicador">
-                <span class="indicador-icono" aria-hidden="true">◷</span>
+                <span class="indicador-icono" aria-hidden="true">⏱️</span>
                 <span class="indicador-valor">—</span>
                 <span class="indicador-titulo">Duración</span>
             </div>
 
             <div class="indicador">
-                <span class="indicador-icono" aria-hidden="true">◇</span>
+                <span class="indicador-icono" aria-hidden="true">⛰️</span>
                 <span class="indicador-valor">—</span>
                 <span class="indicador-titulo">Dificultad</span>
             </div>
@@ -107,13 +107,6 @@
 
         <!-- Botones de acciones -->
         <div class="acciones-experiencia">
-
-            <!--
-            <button type="button" class="boton-accion" (click)="guardarExperiencia()" [disabled]="guardando">
-                <span aria-hidden="true">♡</span>
-                    {{ guardando ? 'Guardando...' : 'Guardar' }}
-            </button>
-            <p *ngIf="mensajeGuardado" class="mensaje-guardado" role="status" aria-live="polite">{{ mensajeGuardado }}</p>-->
             <div class="grupo-boton-guardar">
                 <button
                     type="button"
@@ -158,11 +151,23 @@
             </button>
             <p *ngIf="mensajePlanificacion" class="mensaje-guardado" role="status">{{ mensajePlanificacion }}</p>
             </div>
+          
+            <button
+                type="button"
+                class="boton-accion boton-realizar"
+                (click)="iniciarExperiencia()"
+                [disabled]="iniciando || experiencia.estado === 'en_curso' || experiencia.estado === 'realizada'">
 
-            <button type="button" class="boton-accion boton-realizar">
                 <span aria-hidden="true">➜</span>
-                    Realizar
+
+                {{ iniciando ? 'Iniciando...' :
+                    experiencia.estado === 'en_curso' ? 'En curso' :
+                    experiencia.estado === 'realizada' ? 'Realizada' :
+                    'Realizar' }}
             </button>
+
+            <p *ngIf="mensajeInicio" role="status" aria-live="polite">{{ mensajeInicio }}</p>
+            <p *ngIf="mensajeInicio" role="status" aria-live="polite">{{ mensajeInicio }}</p>
 
             <button
                 type="button"
@@ -178,62 +183,6 @@
       </div>
 
     </section>
-
-    <!-- Navegación por las secciones 
-    <nav class="navegacion-detalle" aria-label="Secciones de la experiencia">
-      <a href="#sobre-experiencia">Sobre la experiencia</a>
-      <a href="#ruta">Ruta</a>
-      <a href="#fotografias">Fotos</a>
-      <a href="#realizaciones">Realizaciones</a>
-    </nav>-->
-    
-
-    <!-- Sección de descripción 
-    <section id="sobre-experiencia" class="seccion-detalle">
-      <h2>Sobre la experiencia</h2>
-
-      <p>
-        {{ experiencia.descripcion || 'No hay información adicional sobre esta experiencia.' }}
-      </p>
-    </section>-->
-
-    <!-- Sección de ruta 
-    <section id="ruta" class="seccion-detalle">
-      <h2>Ruta</h2>
-
-      <p *ngIf="experiencia.latitud !== null && experiencia.longitud !== null">
-        Coordenadas: {{ experiencia.latitud }}, {{ experiencia.longitud }}
-      </p>
-
-      <p *ngIf="experiencia.latitud === null || experiencia.longitud === null">
-        Todavía no hay información geográfica disponible.
-      </p>
-    </section>-->
-
-    <!-- Sección de fotografías 
-    <section id="fotografias" class="seccion-detalle">
-      <h2>Fotografías</h2>
-
-      <div class="galeria-completa" *ngIf="experiencia.fotos.length > 0">
-        <img
-          *ngFor="let foto of experiencia.fotos"
-          [src]="'http://localhost:3000' + foto.url"
-          [alt]="foto.descripcion || experiencia.titulo">
-      </div>
-
-      <p *ngIf="experiencia.fotos.length === 0">
-        No hay fotografías disponibles.
-      </p>
-    </section>-->
-
-    <!-- Sección de realizaciones -
-    <section id="realizaciones" class="seccion-detalle">
-      <h2>Realizaciones</h2>
-      <p>
-        Aquí se mostrarán las realizaciones de esta experiencia.
-      </p>
-    </section>-->
-
 
     <!-- Navegación por las secciones -->
     <nav class="navegacion-detalle" aria-label="Secciones de la experiencia">

@@ -1,4 +1,4 @@
-
+//Importamos componentes y servicios
 import { Component, OnInit } from '@angular/core';
 import {
   ExperienciasService,
@@ -12,26 +12,26 @@ import {
 })
 export class MisExperienciasComponent implements OnInit {
 
-  experiencias: Experiencia[] = [];
-
+  experiencias: Experiencia[] = []; //Vector de experiencias del usuario
+  //Controlamos el estado
   cargando: boolean = true;
   mensajeError: string = '';
 
-  private readonly urlBackend = 'http://localhost:3000';
+  private readonly urlBackend = 'http://localhost:3000'; //Inidicamos de dónde obtener las imágenes
 
   textoBusqueda: string = '';
 
-  // Control de la experiencia que estamos editando
+  //Controlamos de la experiencia que estamos editando
   experienciaEditandoId: number | null = null;
 
-  // Datos del formulario de edición
+  //Datos del formulario de edición
   titulo: string = '';
   descripcion: string = '';
   ubicacion: string = '';
   categoria: string = '';
   visibilidad: string = 'privada';
 
-  // Mensajes y estado del formulario
+  //Mensajes y estado del formulario
   guardandoCambios: boolean = false;
   mensajeEdicion: string = '';
   errorEdicion: string = '';
@@ -44,7 +44,7 @@ export class MisExperienciasComponent implements OnInit {
     this.cargarMisExperiencias();
   }
 
-  // Consultar las experiencias del usuario autenticado
+  //Consultamos las experiencias del usuario que ha iniciado la sesión
   cargarMisExperiencias(): void {
     this.cargando = true;
     this.mensajeError = '';
@@ -66,7 +66,7 @@ export class MisExperienciasComponent implements OnInit {
     });
   }
 
-  // Filtrar por título, ubicación o categoría
+  //Filtramos las experiencias por título, ubicación o categoría
   get experienciasFiltradas(): Experiencia[] {
     const busqueda = this.textoBusqueda.trim().toLowerCase();
 
@@ -81,7 +81,7 @@ export class MisExperienciasComponent implements OnInit {
     );
   }
 
-  // Abrir el formulario y cargar los datos actuales
+  //Creamos la función para abrir el formulario y cargar los datos actuales
   editarExperiencia(experiencia: Experiencia): void {
     this.experienciaEditandoId = experiencia.id;
 
@@ -95,7 +95,7 @@ export class MisExperienciasComponent implements OnInit {
     this.errorEdicion = '';
   }
 
-  // Cancelar la edición
+  //Creamos la función para cancelar la edición
   cancelarEdicion(): void {
     this.experienciaEditandoId = null;
 
@@ -109,7 +109,7 @@ export class MisExperienciasComponent implements OnInit {
     this.errorEdicion = '';
   }
 
-  // Enviar los cambios al backend
+  //Creamos función para enviar los cambios al backend
   guardarCambios(): void {
     if (this.experienciaEditandoId === null) {
       return;
@@ -161,9 +161,9 @@ export class MisExperienciasComponent implements OnInit {
     });
   }
 
-  // Eliminar una experiencia después de pedir confirmación
+  //Creamos el método para eliminar una experiencia 
   eliminarExperiencia(experiencia: Experiencia): void {
-
+    //Establecemos un alert con una confirmación para eliminar la experiencia
     const confirmar = window.confirm(
       `¿Estás seguro de que quieres eliminar la experiencia "${experiencia.titulo}"?\n\nEsta acción no se puede deshacer.`
     );
@@ -174,7 +174,7 @@ export class MisExperienciasComponent implements OnInit {
 
     this.experienciasService.eliminarExperiencia(experiencia.id).subscribe({
       next: () => {
-        // Quitar la experiencia de la lista sin recargar la página.
+        //Quitamos la experiencia de la lista sin tener que recargar la página
         this.experiencias = this.experiencias.filter(
           elemento => elemento.id !== experiencia.id
         );
@@ -190,12 +190,12 @@ export class MisExperienciasComponent implements OnInit {
     });
   }
 
-  // Construir la URL completa de una fotografía
+  //Construimos la URL completa de una imagen
   obtenerUrlFoto(url: string): string {
     return `${this.urlBackend}${url}`;
   }
 
-  // Obtener la fotografía marcada como portada
+  //Obtenemos la foto marcada como portada
   obtenerFotoPortada(experiencia: Experiencia): string | null {
     if (!experiencia.fotos || experiencia.fotos.length === 0) {
       return null;

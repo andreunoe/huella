@@ -1,4 +1,4 @@
-
+//Importamos los componentes para Angular
 import { Component, OnInit } from '@angular/core';
 
 @Component({
@@ -8,27 +8,26 @@ import { Component, OnInit } from '@angular/core';
 })
 export class HeaderComponent implements OnInit {
 
-  // Indica si hay una sesión iniciada
+  //Indicamos si hay una sesión iniciada
   sesionIniciada = false;
-
-  // Controla la visibilidad del menú desplegable
+  //Controlamos visibilidad del menú desplegable del perfil
   menuAbierto = false;
 
   ngOnInit(): void {
     this.comprobarSesion();
   }
 
-  // Comprueba si existe un token de usuario
+  //Comprobamos si existe un token de usuario
   comprobarSesion(): void {
     this.sesionIniciada = !!localStorage.getItem('huella_token');
   }
 
-  // Abre o cierra el menú del perfil
+  //Abre o cierra el menú del perfil
   alternarMenu(): void {
     this.menuAbierto = !this.menuAbierto;
   }
 
-  // Cierra la sesión
+  //Cerramos la sesión
   cerrarSesion(): void {
     localStorage.removeItem('huella_token');
     localStorage.removeItem('huella_usuario');

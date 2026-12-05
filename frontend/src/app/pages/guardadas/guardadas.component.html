@@ -3,7 +3,7 @@
 
 <div class="pagina-mi-huella">
 
-  <!-- Menú lateral -->
+  <!-- Menú lateral del usuario -->
   <aside class="menu-lateral">
     <h2>Mi Huella</h2>
 
@@ -18,7 +18,7 @@
     </nav>
   </aside>
 
-  <!-- Contenido principal -->
+  <!-- Contenido principal de la página -->
   <main class="contenido-guardadas">
 
     <div class="encabezado-pagina">
@@ -76,11 +76,7 @@
       class="rejilla-experiencias"
     >
 
-      <article
-        class="tarjeta-experiencia"
-        *ngFor="let experiencia of experienciasFiltradas"
-      >
-
+      <article class="tarjeta-experiencia" *ngFor="let experiencia of experienciasFiltradas">
         <!-- Fotografía -->
         <div class="contenedor-foto">
           <img
@@ -89,10 +85,7 @@
             [alt]="experiencia.titulo"
           >
 
-          <div
-            *ngIf="!obtenerFotoPortada(experiencia)"
-            class="foto-sin-imagen"
-          >
+          <div *ngIf="!obtenerFotoPortada(experiencia)" class="foto-sin-imagen">
             Sin fotografía
           </div>
 
@@ -106,17 +99,9 @@
 
           <h2>{{ experiencia.titulo }}</h2>
 
-          <p class="descripcion" *ngIf="experiencia.descripcion">
-            {{ experiencia.descripcion }}
-          </p>
-
-          <p class="ubicacion" *ngIf="experiencia.ubicacion">
-            {{ experiencia.ubicacion }}
-          </p>
-
-          <p class="autor" *ngIf="experiencia.usuario_nombre">
-            Compartida por {{ experiencia.usuario_nombre }}
-          </p>
+          <p class="descripcion" *ngIf="experiencia.descripcion">{{ experiencia.descripcion }}</p>
+          <p class="ubicacion" *ngIf="experiencia.ubicacion">{{ experiencia.ubicacion }}</p>
+          <p class="autor" *ngIf="experiencia.usuario_nombre">Compartida por {{ experiencia.usuario_nombre }}</p>
 
           <a
             [routerLink]="['/experiencia', experiencia.id]"
@@ -134,12 +119,8 @@
         </button>
 
         </div>
-
       </article>
-
     </div>
-
   </main>
-
 </div>
 

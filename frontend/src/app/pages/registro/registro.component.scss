@@ -83,13 +83,14 @@ button {
   width: 100%;
   padding: 15px;
   border: none;
-  border-radius: 8px;
+  border-radius: 30px;
   background-color: #245C45;
   color: #FFFFFF;
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.2s;
+  box-shadow: 0px 5px 15px #245C45;
 
   &:hover {
     background-color: #183D30;
@@ -122,6 +123,7 @@ button:disabled {
   }
 }
 
+/*Responsive*/
 @media (max-width: 480px) {
   .registro-card {
     padding: 28px 22px;

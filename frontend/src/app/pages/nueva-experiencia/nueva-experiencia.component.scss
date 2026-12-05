@@ -103,6 +103,7 @@ button:focus-visible {
   background-color: #17271f;
 }
 
+/*Responsive*/
 @media (max-width: 600px) {
   .nueva-experiencia {
     padding: 30px 16px;
@@ -114,5 +115,9 @@ button:focus-visible {
 
   h1 {
     font-size: 1.6rem;
+  }
+
+  .acciones-formulario button {
+    font-size: 10px;
   }
 }

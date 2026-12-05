@@ -3,15 +3,15 @@ const multer = require('multer');
 const path = require('path');
 const crypto = require('crypto');
 
-// Configurar dónde y cómo se guardan las imágenes
+//Configuramos dónde y cómo se guardan las imágenes
 const almacenamiento = multer.diskStorage({
 
-  // Carpeta de destino
+  //Carpeta de destino
   destination: (req, file, callback) => {
     callback(null, path.join(__dirname, '..', 'uploads'));
   },
 
-  // Nombre único para evitar sobrescribir imágenes
+  //Nombre único para evitar sobrescribir imágenes
   filename: (req, file, callback) => {
     const extensiones = {
       'image/jpeg': '.jpg',
@@ -30,7 +30,7 @@ const almacenamiento = multer.diskStorage({
 
 });
 
-// Aceptar únicamente formatos de imagen permitidos
+//Aceptamos los siguientes formatos de imagen
 const filtroImagenes = (req, file, callback) => {
 
   console.log('Campo recibido por Multer:', file.fieldname);
@@ -50,12 +50,12 @@ const filtroImagenes = (req, file, callback) => {
 
 };
 
-// Configuración general de Multer
+//Configuración general de Multer
 const subirImagen = multer({
   storage: almacenamiento,
   fileFilter: filtroImagenes,
   limits: {
-    fileSize: 10 * 1024 * 1024 // Máximo 5 MB
+    fileSize: 10 * 1024 * 1024 //Establecemos un máximo 5 MB para las fotos
   }
 });
 

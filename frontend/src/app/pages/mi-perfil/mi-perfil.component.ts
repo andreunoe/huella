@@ -1,13 +1,11 @@
-
+//Importamos componentes, servicios...
 import { Component, OnInit } from '@angular/core';
 import { forkJoin } from 'rxjs';
-
 import {
   UsuariosService,
   Usuario,
   DatosActualizarPerfil
 } from '../../services/usuarios.service';
-
 import {
   ExperienciasService,
   Experiencia
@@ -19,28 +17,28 @@ import {
   styleUrls: ['./mi-perfil.component.scss']
 })
 export class MiPerfilComponent implements OnInit {
-
+  //Datos del usuario
   usuario: Usuario | null = null;
-
   nombre = '';
   email = '';
 
-  // Contadores de actividad
+  //Creamos e inicializamos los contadores de actividad
   totalRealizadas = 0;
   totalGuardadas = 0;
   totalPlanificadas = 0;
 
-  // Últimas experiencias creadas por el usuario
+  //Últimas experiencias creadas por el usuario
   ultimasExperiencias: Experiencia[] = [];
-
+  //Creamos controladores de experiencia
   cargando = false;
   cargandoResumen = false;
   guardando = false;
-
+  //Mensajes
   mensajeError = '';
   mensajeErrorResumen = '';
   mensajeExito = '';
 
+  //Creamos el constructor
   constructor(
     private usuariosService: UsuariosService,
     private experienciasService: ExperienciasService
@@ -51,7 +49,7 @@ export class MiPerfilComponent implements OnInit {
     this.cargarResumenActividad();
   }
 
-  // Consultar los datos del usuario autenticado
+  //Consultamos los datos del usuario autenticado
   cargarPerfil(): void {
     this.cargando = true;
     this.mensajeError = '';
@@ -71,8 +69,7 @@ export class MiPerfilComponent implements OnInit {
     });
   }
 
-  // Cargar los contadores y las últimas experiencias
-  
+//Creamos la función para cargar los contadores y las últimas experiencias
 cargarResumenActividad() {
   forkJoin({
     propias: this.experienciasService.obtenerMisExperiencias(),
@@ -81,7 +78,7 @@ cargarResumenActividad() {
   }).subscribe({
     next: (respuesta: any) => {
 
-      // Comprobamos el funcionamiento de los contadores de las fichas
+      //Comprobamos el funcionamiento de los contadores de las fichas
       console.log('Mis experiencias:', respuesta.propias);
       console.log('Experiencias guardadas:', respuesta.guardadas);
       console.log('Experiencias planificadas:', respuesta.planificadas);
@@ -117,8 +114,7 @@ cargarResumenActividad() {
   });
 }
 
-
-  // Guardar los cambios del perfil
+  //Creamos la función para guardar los cambios del perfil
   guardarCambios(): void {
     this.mensajeError = '';
     this.mensajeExito = '';
@@ -145,7 +141,7 @@ cargarResumenActividad() {
         this.nombre = respuesta.usuario.nombre;
         this.email = respuesta.usuario.email;
 
-        // Actualizar los datos guardados en el navegador
+        //Actualizamos los datos guardados en el navegador
         localStorage.setItem(
           'huella_usuario',
           JSON.stringify(respuesta.usuario)
@@ -154,7 +150,7 @@ cargarResumenActividad() {
         this.mensajeExito = respuesta.mensaje;
         this.guardando = false;
       },
-      error: (error) => {
+      error: (error) => { //Mensajes de error
         if (error.status === 409) {
           this.mensajeError = 'Este correo electrónico ya está registrado.';
         } else {

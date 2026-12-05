@@ -1,8 +1,5 @@
 
-/* =========================================
-   PÁGINA DE INICIO DE SESIÓN
-   ========================================= */
-
+//Inicio de sesión
 $verde: #245C45;
 $verde-oscuro: #183D30;
 $ocre: #D6A84F;
@@ -99,13 +96,14 @@ $gris: #777D78;
   min-height: 48px;
   margin-top: 8px;
   border: none;
-  border-radius: 8px;
+  border-radius: 30px;
   background: $verde;
   color: $blanco;
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
   transition: background 0.2s ease;
+  box-shadow: 0px 5px 15px $verde;
 }
 
 .login-card button:hover {
@@ -131,7 +129,7 @@ $gris: #777D78;
   text-underline-offset: 3px;
 }
 
-/* Adaptación a móvil */
+/* Responsive */
 @media (max-width: 700px) {
 
   .login-page {

@@ -1,45 +1,44 @@
 
 const pool = require('../db');
 
-// Middleware para comprobar que una experiencia pertenece
-// al usuario que ha iniciado sesión.
+//Middleware para comprobar que una experiencia pertenece al usuario que ha iniciado l sesión
 async function verificarPropietario(req, res, next) {
   try {
-    // Obtener el ID de la experiencia desde la URL.
+    //Obtenemos el id de la experiencia desde el enlace
     const experienciaId = Number(req.params.id);
 
-    // Comprobar que el ID es un número entero positivo.
+    //Comprobamos que el ID es un número entero positivo
     if (!Number.isSafeInteger(experienciaId) || experienciaId <= 0) {
       return res.status(400).json({
         mensaje: 'El identificador de la experiencia no es válido.'
       });
     }
 
-    // Buscar quién es el propietario de la experiencia.
+    //Buscamos quién es el propietario de la experiencia
     const resultado = await pool.query(
       'SELECT usuario_id FROM experiencias WHERE id = $1',
       [experienciaId]
     );
 
-    // Comprobar que la experiencia existe.
+    //Comprobamos que la experiencia existe
     if (resultado.rowCount === 0) {
       return res.status(404).json({
         mensaje: 'La experiencia no existe.'
       });
     }
 
-    // Obtener el ID del propietario y el del usuario autenticado.
+    //Obtenemos el id del propietario y el del usuario que ha iniciado sesión
     const propietarioId = Number(resultado.rows[0].usuario_id);
     const usuarioId = Number(req.usuario.id);
 
-    // Comprobar que ambos identificadores coinciden.
+    //Comprobamos que ambos identificadores coinciden
     if (propietarioId !== usuarioId) {
       return res.status(403).json({
         mensaje: 'No tienes permiso para modificar esta experiencia.'
       });
     }
 
-    // El usuario es el propietario: continuar.
+    //Si el usuario es el propietario, continuamos
     next();
 
   } catch (error) {
@@ -51,5 +50,5 @@ async function verificarPropietario(req, res, next) {
   }
 }
 
-// Exportar el middleware.
+//Exportamos el middleware
 module.exports = verificarPropietario;

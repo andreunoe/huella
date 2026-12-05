@@ -39,17 +39,17 @@
     <nav class="quick-filters" aria-label="Accesos para explorar">
 
       <a href="#experiencias" class="filter-link">
-        <span class="filter-icon" aria-hidden="true">◆</span>
+        <span class="filter-icon" aria-hidden="true">📕</span>
         <span>Categoría</span>
       </a>
 
       <a href="#experiencias" class="filter-link">
-        <span class="filter-icon" aria-hidden="true">●</span>
+        <span class="filter-icon" aria-hidden="true">📍</span>
         <span>Ubicación</span>
       </a>
 
       <a href="#mapa" class="filter-link">
-        <span class="filter-icon" aria-hidden="true">⌖</span>
+        <span class="filter-icon" aria-hidden="true">🗺️</span>
         <span>Mapa</span>
       </a>
 
@@ -59,7 +59,7 @@
     <!-- CONTENIDO PRINCIPAL -->
     <div class="home-content">
 
-      <!-- EXPERIENCIAS DESTACADAS -->
+      <!-- APARTADO DE EXPERIENCIAS DESTACADAS -->
       <section
         id="experiencias"
         class="featured-section"
@@ -75,22 +75,11 @@
           </a>
         </div>
 
-
         <!-- ERROR DE CONEXIÓN -->
-        <div
-          *ngIf="mensajeError"
-          class="error-message"
-          role="alert"
-        >
-          {{ mensajeError }}
-        </div>
-
+        <div *ngIf="mensajeError" class="error-message" role="alert">{{ mensajeError }}</div>
 
         <!-- ESTADO VACÍO: TODAVÍA NO HAY EXPERIENCIAS -->
-        <div
-          *ngIf="experiencias.length === 0 && !mensajeError"
-          class="empty-state"
-        >
+        <div *ngIf="experiencias.length === 0 && !mensajeError" class="empty-state">
           <h3>Tu historia empieza aquí</h3>
 
           <p>
@@ -101,30 +90,21 @@
 
 
         <!-- ESTADO VACÍO: NO HAY COINCIDENCIAS CON LA BÚSQUEDA -->
-        <div
-          *ngIf="experiencias.length > 0 && experienciasFiltradas.length === 0"
-          class="empty-state"
-        >
+        <div *ngIf="experiencias.length > 0 && experienciasFiltradas.length === 0" class="empty-state">
           <h3>No se han encontrado experiencias</h3>
-
-          <p>
-            Prueba con otro título, descripción o ubicación.
-          </p>
+          <p>Prueba con otro título, descripción o ubicación.</p>
         </div>
 
 
         <!-- TARJETAS DINÁMICAS -->
-        <div
-          *ngIf="experienciasFiltradas.length > 0"
-          class="experience-list"
-        >
+        <div *ngIf="experienciasFiltradas.length > 0" class="experience-list">
 
           <article
             class="experience-card"
             *ngFor="let experiencia of experienciasFiltradas"
           >
 
-            <!-- Fotografía principal -->
+            <!-- Imagen principal -->
             <a
                 class="experience-image"
                 [routerLink]="['/experiencia', experiencia.id]"
@@ -155,24 +135,10 @@
                 <a [routerLink]="['/experiencia', experiencia.id]" class="experience-title-link">{{ experiencia.titulo }}</a>
               </h3>
 
-              <p
-                *ngIf="experiencia.descripcion"
-                class="experience-description"
-              >
-                {{ experiencia.descripcion }}
-              </p>
+              <p *ngIf="experiencia.descripcion" class="experience-description">{{ experiencia.descripcion }}</p>
+              <p *ngIf="experiencia.ubicacion" class="experience-location">{{ experiencia.ubicacion }}</p>
 
-              <p
-                *ngIf="experiencia.ubicacion"
-                class="experience-location"
-              >
-                {{ experiencia.ubicacion }}
-              </p>
-
-              <span class="experience-state">
-                {{ experiencia.estado }}
-              </span>
-
+              <span class="experience-state">{{ experiencia.estado }}</span>
             </div>
 
           </article>
@@ -181,9 +147,7 @@
 
 
         <!-- INFORMACIÓN ADICIONAL -->
-        <p class="experience-count">
-          {{ totalExperiencias }} experiencias registradas
-        </p>
+        <p class="experience-count">{{ totalExperiencias }} experiencias registradas</p>
 
       </section>
 
@@ -193,7 +157,7 @@
 
         <div class="map-placeholder">
           <div class="map-placeholder-content">
-            <span class="map-placeholder-icon" aria-hidden="true">⌖</span>
+            <span class="map-placeholder-icon" aria-hidden="true">🌍</span>
             <p>Mapa de experiencias</p>
             <span>Próximamente</span>
           </div>
@@ -202,9 +166,7 @@
         <div class="nearby-message">
           <h2>¿Buscas experiencias cerca de ti?</h2>
 
-          <a href="#experiencias">
-            Descúbrelas
-          </a>
+          <a href="#experiencias">Descúbrelas</a>
         </div>
 
       </aside>
@@ -212,11 +174,11 @@
     </div>
 
 
-    <!-- ESTADO DE CONEXIÓN -->
+    <!-- ESTADO DE CONEXIÓN
     <div class="connection-status">
       <span class="status-dot"></span>
       <span>{{ mensajeBackend }}</span>
-    </div>
+    </div>-->
 
   </main>
 
@@ -225,11 +187,11 @@
   <nav class="mobile-bottom-nav" aria-label="Navegación inferior">
 
     <a href="#experiencias" aria-label="Explorar">
-      <span aria-hidden="true">⌕</span>
+      <span aria-hidden="true">🧭</span>
     </a>
 
     <a href="#experiencias" aria-label="Favoritos">
-      <span aria-hidden="true">♥</span>
+      <span aria-hidden="true">❤️</span>
     </a>
 
     <a
@@ -241,11 +203,11 @@
     </a>
 
     <a href="#mi-huella" aria-label="Mi Huella">
-      <span aria-hidden="true">▣</span>
+      <span aria-hidden="true">📁</span>
     </a>
 
     <a href="#mi-huella" aria-label="Mi perfil">
-      <span aria-hidden="true">●</span>
+      <span aria-hidden="true">🧒</span>
     </a>
 
   </nav>

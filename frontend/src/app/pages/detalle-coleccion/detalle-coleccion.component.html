@@ -3,7 +3,7 @@
 
 <div class="pagina-mi-huella">
 
-  <!-- Menú lateral de Mi Huella -->
+  <!-- Menú lateral de Mi Huella con las opciones del usuario -->
   <aside class="menu-lateral">
     <h2>Mi Huella</h2>
 
@@ -18,13 +18,14 @@
     </nav>
   </aside>
 
-  <!-- Contenido principal -->
+  <!-- Contenido principal de la página -->
   <main class="contenido">
 
     <button class="boton-volver" (click)="volver()">
       ← Volver a mis colecciones
     </button>
 
+    <!-- Cargamos mensajes para ayudar la experiencia del usuario -->
     <div *ngIf="cargando" class="mensaje-estado">
       Cargando colección...
     </div>
@@ -33,6 +34,7 @@
       {{ error }}
     </div>
 
+    <!-- Bloque con los detalles de las colecciones del usuario -->
     <ng-container *ngIf="detalle && !cargando">
 
       <header class="cabecera-coleccion">

@@ -3,7 +3,7 @@
 
 <div class="pagina-mi-huella">
 
-  <!-- Menú lateral -->
+  <!-- Menú lateral del usuario registrado -->
   <aside class="menu-lateral">
     <h2>Mi Huella</h2>
 
@@ -18,7 +18,7 @@
     </nav>
   </aside>
 
-  <!-- Contenido principal -->
+  <!-- Contenido principal de la página -->
   <main class="contenido-colecciones">
 
     <!-- Cabecera de página -->
@@ -26,9 +26,7 @@
       <div>
         <span class="etiqueta-seccion">MI HUELLA</span>
         <h1>Mis colecciones</h1>
-        <p>
-          Organiza tus experiencias en colecciones para tenerlas siempre a mano.
-        </p>
+        <p>Organiza tus experiencias en colecciones para tenerlas siempre a mano</p>
       </div>
 
       <button
@@ -39,7 +37,7 @@
       </button>
     </header>
 
-    <!-- Formulario para crear una colección -->
+    <!-- Formulario para crear una nueva colección -->
     <section class="formulario-coleccion" *ngIf="mostrarFormulario">
 
       <div class="titulo-formulario">
@@ -68,9 +66,7 @@
         </textarea>
       </div>
 
-      <p class="mensaje-error" *ngIf="errorFormulario">
-        {{ errorFormulario }}
-      </p>
+      <p class="mensaje-error" *ngIf="errorFormulario">{{ errorFormulario }}</p>
 
       <div class="acciones-formulario">
         <button
@@ -91,10 +87,8 @@
 
     </section>
 
-    <!-- Estado de carga -->
-    <div *ngIf="cargando" class="mensaje-estado">
-      Cargando tus colecciones...
-    </div>
+    <!-- Estado de la carga de las colecciones -->
+    <div *ngIf="cargando" class="mensaje-estado">Cargando tus colecciones...</div>
 
     <!-- Mensaje de error -->
     <div *ngIf="!cargando && error" class="mensaje-error estado-error">
@@ -160,10 +154,7 @@
 
           <div class="informacion-tarjeta">
             <h3>{{ coleccion.nombre }}</h3>
-
-            <p class="descripcion-coleccion">
-              {{ coleccion.descripcion || 'Sin descripción' }}
-            </p>
+            <p class="descripcion-coleccion">{{ coleccion.descripcion || 'Sin descripción' }}</p>
           </div>
 
           <div class="pie-tarjeta">
@@ -172,9 +163,7 @@
               {{ coleccion.total_experiencias === 1 ? 'experiencia' : 'experiencias' }}
             </span>
 
-            <span class="enlace-abrir">
-              Ver colección →
-            </span>
+            <span class="enlace-abrir">Ver colección</span>
           </div>
 
         </article>

@@ -13,21 +13,20 @@
   color: #303b31;
 }
 
-/* Menú lateral */
-
+//Menú lateral 
 .menu-lateral {
   width: 235px;
   min-width: 235px;
   min-height: calc(100vh - 80px);
   padding: 38px 20px;
   box-sizing: border-box;
-  background: #ffffff;
+  background: #245C45;
   border-right: 1px solid #e8ece6;
 
   h2 {
     margin: 0 0 28px;
     padding: 0 12px;
-    color: #294b32;
+    color: #ffffff;
     font-size: 19px;
     font-weight: 700;
   }
@@ -41,8 +40,7 @@
   a {
     display: block;
     padding: 12px 14px;
-    border-radius: 9px;
-    color: #687368;
+    color: #ffffff;
     font-size: 14px;
     font-weight: 500;
     text-decoration: none;
@@ -61,8 +59,7 @@
   }
 }
 
-/* Contenido principal */
-
+//Contenido principal 
 .contenido-colecciones {
   flex: 1;
   min-width: 0;
@@ -70,8 +67,7 @@
   box-sizing: border-box;
 }
 
-/* Cabecera */
-
+//Cabecera de la página
 .cabecera-pagina {
   display: flex;
   align-items: center;
@@ -101,8 +97,7 @@
   letter-spacing: 1.3px;
 }
 
-/* Botones */
-
+//Botones de la página
 .btn-crear,
 .btn-secundario {
   display: inline-flex;
@@ -118,10 +113,12 @@
 }
 
 .btn-crear {
-  border: 1px solid #496b4e;
-  background: #496b4e;
+  border: 1px solid #245C45;
+  background: #245C45;
   color: #ffffff;
   white-space: nowrap;
+  box-shadow: 0px 3px 5px #36563b;
+  border-radius: 20px;
 
   &:hover:not(:disabled) {
     background: #36563b;
@@ -145,8 +142,7 @@
   }
 }
 
-/* Formulario */
-
+//Formulario para nueva colección
 .formulario-coleccion {
   margin-bottom: 35px;
   padding: 27px 30px;
@@ -240,8 +236,7 @@
   }
 }
 
-/* Encabezado del listado */
-
+//Listado
 .encabezado-listado {
   display: flex;
   align-items: center;
@@ -261,16 +256,14 @@
   }
 }
 
-/* Rejilla de colecciones */
-
+//Estructura del apartado de colecciones
 .rejilla-colecciones {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
   gap: 20px;
 }
 
-/* Tarjetas */
-
+//Tarjetas de las colecciones del usuario
 .tarjeta-coleccion {
   display: flex;
   flex-direction: column;
@@ -364,8 +357,7 @@
   font-weight: 700;
 }
 
-/* Carga y estado vacío */
-
+//Mensajes de carga, estado...
 .mensaje-estado {
   padding: 25px;
   text-align: center;
@@ -398,7 +390,7 @@
   font-size: 38px;
 }
 
-/* Adaptación a tablets */
+/* Responsive tablets */
 
 @media (max-width: 900px) {
   .menu-lateral {
@@ -412,7 +404,7 @@
   }
 }
 
-/* Adaptación a móviles */
+/* Responsive móviles */
 
 @media (max-width: 650px) {
   .pagina-mi-huella {

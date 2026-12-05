@@ -812,6 +812,8 @@ app.get(
           e.longitud,
           e.estado,
           e.fecha_experiencia,
+          e.fecha_inicio,
+          e.fecha_fin,
           e.fecha_creacion,
           -- Comprobar si el usuario autenticado ya ha guardado esta experiencia
           EXISTS (
@@ -1238,70 +1240,393 @@ app.get(
 );
 
 
-// Modificar una experiencia (requiere autenticación y ser propietario)
-/*app.put(
-  '/api/experiencias/:id',
+/*
+// Iniciar una experiencia (requiere autenticación y ser propietario)
+app.post(
+  '/api/experiencias/:id/iniciar',
   verificarToken,
   verificarPropietario,
   async (req, res) => {
     try {
-      // Obtener los datos que se quieren modificar.
-      const {
-        titulo,
-        descripcion,
-        ubicacion,
-        latitud,
-        longitud,
-        estado,
-        fecha_experiencia
-      } = req.body;
+      // Obtener el identificador de la experiencia desde la URL.
+      const experienciaId = Number(req.params.id);
 
-      // Comprobar que el título está presente y es válido.
-      if (typeof titulo !== 'string' || !titulo.trim()) {
+      // Comprobar que el identificador es válido.
+      if (!Number.isInteger(experienciaId) || experienciaId <= 0) {
         return res.status(400).json({
-          mensaje: 'El título de la experiencia es obligatorio.'
+          mensaje: 'El identificador de la experiencia no es válido.'
         });
       }
 
-      // Actualizar la experiencia en PostgreSQL.
-      const resultado = await pool.query(
-        `UPDATE experiencias
-         SET titulo = $1,
-             descripcion = $2,
-             ubicacion = $3,
-             latitud = $4,
-             longitud = $5,
-             estado = $6,
-             fecha_experiencia = $7
-         WHERE id = $8
-         RETURNING *`,
-        [
-          titulo.trim(),
-          descripcion || null,
-          ubicacion || null,
-          latitud ?? null,
-          longitud ?? null,
-          estado || 'guardada',
-          fecha_experiencia || null,
-          Number(req.params.id)
-        ]
+      // Comprobar el estado actual de la experiencia.
+      const consulta = await pool.query(
+        `SELECT id, estado
+         FROM experiencias
+         WHERE id = $1`,
+        [experienciaId]
       );
 
-      // Devolver la experiencia modificada.
-      res.status(200).json({
-        mensaje: 'Experiencia modificada correctamente.',
+      if (consulta.rowCount === 0) {
+        return res.status(404).json({
+          mensaje: 'La experiencia no existe.'
+        });
+      }
+
+      const estadoActual = consulta.rows[0].estado;
+
+      // No permitir iniciar una experiencia que ya está en curso.
+      if (estadoActual === 'en_curso') {
+        return res.status(409).json({
+          mensaje: 'Esta experiencia ya está en curso.'
+        });
+      }
+
+      // No permitir volver a iniciar una experiencia finalizada.
+      if (estadoActual === 'realizada') {
+        return res.status(400).json({
+          mensaje: 'Esta experiencia ya ha sido realizada.'
+        });
+      }
+
+      // Solo se pueden iniciar experiencias guardadas o planificadas.
+      if (!['guardada', 'planificada'].includes(estadoActual)) {
+        return res.status(400).json({
+          mensaje: 'El estado actual de la experiencia no permite iniciarla.'
+        });
+      }
+
+      // Cambiar el estado y registrar la fecha y hora de inicio.
+      const resultado = await pool.query(
+        `UPDATE experiencias
+         SET estado = 'en_curso',
+             fecha_inicio = CURRENT_TIMESTAMP,
+             fecha_fin = NULL
+         WHERE id = $1
+         RETURNING *`,
+        [experienciaId]
+      );
+
+      // Devolver la experiencia iniciada.
+      return res.status(200).json({
+        mensaje: 'La experiencia se ha iniciado correctamente.',
         experiencia: resultado.rows[0]
       });
 
     } catch (error) {
-      console.error('Error al modificar experiencia:', error.message);
+      console.error('Error al iniciar experiencia:', error.message);
 
-      res.status(500).json({
-        mensaje: 'No se ha podido modificar la experiencia.'
+      return res.status(500).json({
+        mensaje: 'No se ha podido iniciar la experiencia.'
       });
     }
   }
 );*/
+
+// Iniciar una experiencia (requiere autenticación y ser propietario)
+app.post(
+  '/api/experiencias/:id/iniciar',
+  verificarToken,
+  verificarPropietario,
+  async (req, res) => {
+    try {
+      // Obtener el identificador de la experiencia desde la URL.
+      const experienciaId = Number(req.params.id);
+
+      // Comprobar que el identificador es válido.
+      if (!Number.isInteger(experienciaId) || experienciaId <= 0) {
+        return res.status(400).json({
+          mensaje: 'El identificador de la experiencia no es válido.'
+        });
+      }
+
+      // Comprobar el estado actual de la experiencia.
+      const consulta = await pool.query(
+        `SELECT id, estado
+         FROM experiencias
+         WHERE id = $1`,
+        [experienciaId]
+      );
+
+      if (consulta.rowCount === 0) {
+        return res.status(404).json({
+          mensaje: 'La experiencia no existe.'
+        });
+      }
+
+      const estadoActual = consulta.rows[0].estado;
+
+      // No permitir iniciar una experiencia que ya está en curso.
+      if (estadoActual === 'en_curso') {
+        return res.status(409).json({
+          mensaje: 'Esta experiencia ya está en curso.'
+        });
+      }
+
+      // No permitir volver a iniciar una experiencia finalizada.
+      if (estadoActual === 'realizada') {
+        return res.status(400).json({
+          mensaje: 'Esta experiencia ya ha sido realizada.'
+        });
+      }
+
+      // Solo se pueden iniciar experiencias guardadas o planificadas.
+      if (!['guardada', 'planificada'].includes(estadoActual)) {
+        return res.status(400).json({
+          mensaje: 'El estado actual de la experiencia no permite iniciarla.'
+        });
+      }
+
+      // Iniciar la experiencia y preparar el contador.
+      const resultado = await pool.query(
+        `UPDATE experiencias
+         SET estado = 'en_curso',
+             fecha_inicio = CURRENT_TIMESTAMP,
+             fecha_reanudacion = CURRENT_TIMESTAMP,
+             fecha_fin = NULL,
+             fecha_pausa = NULL,
+             tiempo_acumulado_segundos = 0
+         WHERE id = $1
+         RETURNING *`,
+        [experienciaId]
+      );
+
+      // Devolver la experiencia iniciada.
+      return res.status(200).json({
+        mensaje: 'La experiencia se ha iniciado correctamente.',
+        experiencia: resultado.rows[0]
+      });
+
+    } catch (error) {
+      console.error('Error al iniciar experiencia:', error.message);
+
+      return res.status(500).json({
+        mensaje: 'No se ha podido iniciar la experiencia.'
+      });
+    }
+  }
+);
+
+ // Pausar una experiencia (requiere autenticación y ser propietario)
+app.post(
+  '/api/experiencias/:id/pausar',
+  verificarToken,
+  verificarPropietario,
+  async (req, res) => {
+    try {
+      const experienciaId = Number(req.params.id);
+
+      // Comprobar que el identificador es válido.
+      if (!Number.isInteger(experienciaId) || experienciaId <= 0) {
+        return res.status(400).json({
+          mensaje: 'El identificador de la experiencia no es válido.'
+        });
+      }
+
+      // Comprobar el estado actual.
+      const consulta = await pool.query(
+        `SELECT id, estado
+         FROM experiencias
+         WHERE id = $1`,
+        [experienciaId]
+      );
+
+      if (consulta.rowCount === 0) {
+        return res.status(404).json({
+          mensaje: 'La experiencia no existe.'
+        });
+      }
+
+      // Solo se puede pausar una experiencia en curso.
+      if (consulta.rows[0].estado !== 'en_curso') {
+        return res.status(400).json({
+          mensaje: 'Solo se pueden pausar experiencias que estén en curso.'
+        });
+      }
+
+      // Acumular el tiempo transcurrido y detener el contador.
+      const resultado = await pool.query(
+        `UPDATE experiencias
+         SET tiempo_acumulado_segundos =
+               tiempo_acumulado_segundos +
+               GREATEST(
+                 0,
+                 FLOOR(EXTRACT(
+                   EPOCH FROM (
+                     CURRENT_TIMESTAMP -
+                     COALESCE(fecha_reanudacion, fecha_inicio)
+                   )
+                 ))::INTEGER
+               ),
+             estado = 'pausada',
+             fecha_pausa = CURRENT_TIMESTAMP,
+             fecha_reanudacion = NULL
+         WHERE id = $1
+         RETURNING *`,
+        [experienciaId]
+      );
+
+      return res.status(200).json({
+        mensaje: 'La experiencia se ha pausado correctamente.',
+        experiencia: resultado.rows[0]
+      });
+
+    } catch (error) {
+      console.error('Error al pausar experiencia:', error.message);
+
+      return res.status(500).json({
+        mensaje: 'No se ha podido pausar la experiencia.'
+      });
+    }
+  }
+);
+
+ // Reanudar una experiencia (requiere autenticación y ser propietario)
+app.post(
+  '/api/experiencias/:id/reanudar',
+  verificarToken,
+  verificarPropietario,
+  async (req, res) => {
+    try {
+      const experienciaId = Number(req.params.id);
+
+      // Comprobar que el identificador es válido.
+      if (!Number.isInteger(experienciaId) || experienciaId <= 0) {
+        return res.status(400).json({
+          mensaje: 'El identificador de la experiencia no es válido.'
+        });
+      }
+
+      // Comprobar el estado actual.
+      const consulta = await pool.query(
+        `SELECT id, estado
+         FROM experiencias
+         WHERE id = $1`,
+        [experienciaId]
+      );
+
+      if (consulta.rowCount === 0) {
+        return res.status(404).json({
+          mensaje: 'La experiencia no existe.'
+        });
+      }
+
+      // Solo se puede reanudar una experiencia pausada.
+      if (consulta.rows[0].estado !== 'pausada') {
+        return res.status(400).json({
+          mensaje: 'Solo se pueden reanudar experiencias que estén pausadas.'
+        });
+      }
+
+      // Reactivar el contador sin perder el tiempo acumulado.
+      const resultado = await pool.query(
+        `UPDATE experiencias
+         SET estado = 'en_curso',
+             fecha_reanudacion = CURRENT_TIMESTAMP,
+             fecha_pausa = NULL
+         WHERE id = $1
+         RETURNING *`,
+        [experienciaId]
+      );
+
+      return res.status(200).json({
+        mensaje: 'La experiencia se ha reanudado correctamente.',
+        experiencia: resultado.rows[0]
+      });
+
+    } catch (error) {
+      console.error('Error al reanudar experiencia:', error.message);
+
+      return res.status(500).json({
+        mensaje: 'No se ha podido reanudar la experiencia.'
+      });
+    }
+  }
+);
+
+ // Finalizar una experiencia (requiere autenticación y ser propietario)
+app.post(
+  '/api/experiencias/:id/finalizar',
+  verificarToken,
+  verificarPropietario,
+  async (req, res) => {
+    try {
+      const experienciaId = Number(req.params.id);
+
+      // Comprobar que el identificador es válido.
+      if (!Number.isInteger(experienciaId) || experienciaId <= 0) {
+        return res.status(400).json({
+          mensaje: 'El identificador de la experiencia no es válido.'
+        });
+      }
+
+      // Comprobar el estado actual.
+      const consulta = await pool.query(
+        `SELECT id, estado
+         FROM experiencias
+         WHERE id = $1`,
+        [experienciaId]
+      );
+
+      if (consulta.rowCount === 0) {
+        return res.status(404).json({
+          mensaje: 'La experiencia no existe.'
+        });
+      }
+
+      const estadoActual = consulta.rows[0].estado;
+
+      // Solo se pueden finalizar experiencias en curso o pausadas.
+      if (!['en_curso', 'pausada'].includes(estadoActual)) {
+        return res.status(400).json({
+          mensaje: 'La experiencia debe estar en curso o pausada para finalizarla.'
+        });
+      }
+
+      // Finalizar y guardar el tiempo acumulado.
+      const resultado = await pool.query(
+        `UPDATE experiencias
+         SET tiempo_acumulado_segundos =
+               tiempo_acumulado_segundos +
+               CASE
+                 WHEN estado = 'en_curso' THEN
+                   GREATEST(
+                     0,
+                     FLOOR(EXTRACT(
+                       EPOCH FROM (
+                         CURRENT_TIMESTAMP -
+                         COALESCE(fecha_reanudacion, fecha_inicio)
+                       )
+                     ))::INTEGER
+                   )
+                 ELSE 0
+               END,
+             estado = 'realizada',
+             fecha_fin = CURRENT_TIMESTAMP,
+             fecha_reanudacion = NULL
+         WHERE id = $1
+         RETURNING *`,
+        [experienciaId]
+      );
+
+      return res.status(200).json({
+        mensaje: 'La experiencia se ha finalizado correctamente.',
+        experiencia: resultado.rows[0]
+      });
+
+    } catch (error) {
+      console.error('Error al finalizar experiencia:', error.message);
+
+      return res.status(500).json({
+        mensaje: 'No se ha podido finalizar la experiencia.'
+      });
+    }
+  }
+);
+
+
+
+
+
 
 // Modificar una experiencia (requiere autenticación y ser propietario)
 app.put(
@@ -1385,40 +1710,6 @@ app.put(
 );
 
 
-
-// Eliminar una experiencia (requiere autenticación y ser propietario)
-/*app.delete(
-  '/api/experiencias/:id',
-  verificarToken,
-  verificarPropietario,
-  async (req, res) => {
-    try {
-      // Obtener el identificador de la experiencia desde la URL.
-      const experienciaId = Number(req.params.id);
-
-      // Eliminar la experiencia de PostgreSQL.
-      const resultado = await pool.query(
-        `DELETE FROM experiencias
-         WHERE id = $1
-         RETURNING id, titulo`,
-        [experienciaId]
-      );
-
-      // Devolver una respuesta indicando que se ha eliminado.
-      res.status(200).json({
-        mensaje: 'Experiencia eliminada correctamente.',
-        experiencia: resultado.rows[0]
-      });
-
-    } catch (error) {
-      console.error('Error al eliminar experiencia:', error.message);
-
-      res.status(500).json({
-        mensaje: 'No se ha podido eliminar la experiencia.'
-      });
-    }
-  }
-);*/
 // Eliminar una experiencia (requiere autenticación y ser propietario)
 app.delete(
   '/api/experiencias/:id',

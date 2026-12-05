@@ -14,6 +14,7 @@ import { MisColeccionesComponent } from './pages/mis-colecciones/mis-colecciones
 import { DetalleColeccionComponent } from './pages/detalle-coleccion/detalle-coleccion.component';
 import { MiPerfilComponent } from './pages/mi-perfil/mi-perfil.component';
 import { EstadisticasComponent } from './pages/estadisticas/estadisticas.component';
+import { ExperienciaEnCursoComponent } from './pages/experiencia-en-curso/experiencia-en-curso.component';
 
 const routes: Routes = [
   // Página principal de Huella
@@ -51,6 +52,9 @@ const routes: Routes = [
 
   // Detalle de una colección
   { path: 'colecciones/:id', component: DetalleColeccionComponent },
+
+  // Pantalla de una experiencia que se está realizando
+  { path: 'experiencia-en-curso/:id', component: ExperienciaEnCursoComponent },
 
   // Cualquier ruta desconocida vuelve al inicio
   { path: '**', redirectTo: '' }

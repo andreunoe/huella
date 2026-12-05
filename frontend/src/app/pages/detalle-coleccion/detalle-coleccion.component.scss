@@ -18,13 +18,13 @@
   min-width: 235px;
   min-height: calc(100vh - 80px);
   padding: 35px 20px;
-  background: #ffffff;
+  background: #245C45;
   border-right: 1px solid #e6e9e2;
   box-sizing: border-box;
 
   h2 {
     margin: 0 0 30px;
-    color: #304b38;
+    color: #ffffff;
     font-size: 22px;
     font-weight: 700;
   }
@@ -37,8 +37,7 @@
 
   a {
     padding: 12px 14px;
-    border-radius: 8px;
-    color: #59645a;
+    color: #ffffff;
     text-decoration: none;
     font-size: 14px;
     transition: background 0.2s, color 0.2s;

@@ -1,4 +1,4 @@
-
+//Importamos componentes, servicios...
 import { Component, OnInit } from '@angular/core';
 import { ColeccionesService, Coleccion } from '../../services/colecciones.service';
 
@@ -9,14 +9,13 @@ import { ColeccionesService, Coleccion } from '../../services/colecciones.servic
 })
 export class MisColeccionesComponent implements OnInit {
 
-  // Colecciones del usuario
-  colecciones: Coleccion[] = [];
+  colecciones: Coleccion[] = []; //Vector de colecciones del usuario
 
-  // Estados de carga y error
+  //Estados de carga y error
   cargando: boolean = false;
   error: string = '';
 
-  // Datos y estado del formulario
+  //Datos y estado del formulario
   mostrarFormulario: boolean = false;
   nuevoNombre: string = '';
   nuevaDescripcion: string = '';
@@ -29,7 +28,7 @@ export class MisColeccionesComponent implements OnInit {
     this.cargarColecciones();
   }
 
-  // Obtener las colecciones del usuario
+  //Creamos el método para obtener las colecciones del usuario
   cargarColecciones(): void {
     this.cargando = true;
     this.error = '';
@@ -47,13 +46,12 @@ export class MisColeccionesComponent implements OnInit {
     });
   }
 
-  // Crear una nueva colección
+  //Creamos la función para crear una nueva colección
   crearColeccion(): void {
 
-    // Comprobar que el nombre no esté vacío
-    const nombre = this.nuevoNombre.trim();
+    const nombre = this.nuevoNombre.trim(); //Comprobar que el nombre no esté vacío
 
-    if (!nombre) {
+    if (!nombre) { //Si no hay nombre, pedimos que se introduzca uno
       this.errorFormulario = 'Introduce un nombre para la colección.';
       return;
     }
@@ -67,16 +65,16 @@ export class MisColeccionesComponent implements OnInit {
     }).subscribe({
       next: (respuesta) => {
 
-        // Limpiar el formulario
+        //Limpiamos el formulario
         this.nuevoNombre = '';
         this.nuevaDescripcion = '';
         this.mostrarFormulario = false;
         this.guardando = false;
 
-        // Actualizar la lista de colecciones
+        //Actualizamos la lista de colecciones
         this.cargarColecciones();
       },
-      error: (error) => {
+      error: (error) => { //Mensajes de error
         console.error('Error al crear la colección:', error);
 
         if (error.status === 409) {

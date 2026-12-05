@@ -1,6 +1,5 @@
 
-/* CONTENEDOR GENERAL */
-
+//CONTENEDOR GENERAL
 .detalle-page {
   max-width: 1120px;
   margin: 0 auto;
@@ -11,8 +10,7 @@
 }
 
 
-/* ESTADOS DE CARGA Y ERROR */
-
+//Estados de carga/error
 .mensaje-estado {
   padding: 60px 20px;
   text-align: center;
@@ -25,8 +23,7 @@
 }
 
 
-/* ENLACE PARA VOLVER */
-
+//Enlace para el botón de volver
 .volver-inicio {
   display: inline-block;
   margin-bottom: 24px;
@@ -41,8 +38,7 @@
 }
 
 
-/* BLOQUE PRINCIPAL */
-
+//BLOQUE PRINCIPAL 
 .detalle-principal {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -51,8 +47,7 @@
 }
 
 
-/* GALERÍA */
-
+//GALERÍA 
 .galeria {
   min-width: 0;
 }
@@ -109,8 +104,7 @@
 }
 
 
-/* INFORMACIÓN DE LA EXPERIENCIA */
-
+//Información de la experiencia
 .informacion-experiencia {
   padding-top: 2px;
 }
@@ -177,9 +171,7 @@
 }
 
 
-/* NAVEGACIÓN DE SECCIONES */
-
-
+//NAVEGACIÓN SECCIONES
 .navegacion-detalle {
   display: flex;
   align-items: center;
@@ -221,8 +213,7 @@
 
 
 
-/* SECCIONES INFERIORES */
-
+//Secciones inferiores de la  página
 .seccion-detalle {
   padding: 30px 12px;
   scroll-margin-top: 30px;
@@ -244,8 +235,7 @@
 }
 
 
-/* GALERÍA COMPLETA */
-
+//GALERÍA COMPLETA 
 .galeria-completa {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -261,8 +251,7 @@
 }
 
 
-/* INDICADORES DE LA EXPERIENCIA */
-
+//Indicadores de la experiencia
 .resumen-indicadores {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -302,8 +291,7 @@
 }
 
 
-/* BOTONES DE ACCIONES */
-
+//Botones para las acciones
 .acciones-experiencia {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -365,7 +353,7 @@
     width: 100%;
 }
 
-/* Fondo oscuro de la ventana */
+//Fondo oscuro de la ventana
 .modal-fondo {
   position: fixed;
   inset: 0;
@@ -377,7 +365,7 @@
   z-index: 1000;
 }
 
-/* Contenedor de la ventana */
+//Contenedor de la ventana 
 .modal-coleccion {
   position: relative;
   background: #ffffff;
@@ -417,7 +405,7 @@
   }
 }
 
-/* Botón para cerrar */
+//Botón para cerrar
 .cerrar-modal {
   position: absolute;
   top: 12px;
@@ -429,7 +417,7 @@
   cursor: pointer;
 }
 
-/* Botón para añadir */
+//Botón para añadir una nueva colección
 .boton-anadir-coleccion,
 .boton-cerrar {
   width: 100%;
@@ -453,21 +441,21 @@
   }
 }
 
-/* Mensajes de resultado */
+//Mensajes de resultado
 .mensaje-coleccion {
   margin-top: 16px;
   font-size: 14px;
   color: #526e58;
 }
 
-/* Adaptación a pantallas pequeñas */
+//Adaptación para pantallas pequeñas
 @media (max-width: 480px) {
   .modal-coleccion {
     padding: 26px 20px;
   }
 }
 
-/* AJUSTES PARA MÓVILES */
+/* Responsive móvil */
 
 @media (max-width: 650px) {
 
@@ -492,14 +480,14 @@
     font-size: 11px;
   }
 
-  // Agrupa el botón Guardar y su mensaje.
+  //Agrupamos botones de Guardar y su mensaje
   .grupo-boton-guardar {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
   }
 
-  // Mensaje informativo debajo del botón.
+  //Mensaje informativo debajo del botón
   .mensaje-guardado {
     margin: 5px 0 0;
     font-size: 11px;
@@ -509,7 +497,7 @@
 
 }
 
-/* ADAPTACIÓN A TABLETS */
+/* Responsive para tablet */
 
 @media (max-width: 850px) {
 
@@ -536,7 +524,7 @@
 }
 
 
-/* ADAPTACIÓN A MÓVILES */
+/* Responsive de los estilos en formato Móvil */
 
 @media (max-width: 650px) {
 

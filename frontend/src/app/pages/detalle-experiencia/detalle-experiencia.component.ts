@@ -1,15 +1,11 @@
 
-// Importamos las herramientas necesarias de Angular.
+//Importamos las herramientas necesarias de Angular, servicios e interfaces
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-
-// Importamos el servicio y la interfaz de experiencia.
 import {
   ExperienciasService,
   Experiencia
 } from '../../services/experiencias.service';
-
-// Importamos el servicio de colecciones
 import {
   ColeccionesService,
   Coleccion
@@ -22,32 +18,24 @@ import {
 })
 export class DetalleExperienciaComponent implements OnInit {
 
-  // Almacenará los datos de la experiencia que recibamos del backend.
-  experiencia: Experiencia | null = null;
+  experiencia: Experiencia | null = null; //Almacenamos los datos de la experiencia que recibamos del back
+  cargando = true; //Variable con la que controlamos si todavía se están cargando los datos
+  mensajeError = ''; //Nos permite mostrar un mensaje si ocurre algún error
+  seccionActiva = 'sobre'; //Pestaña por defecto
+  guardando = false; //Controlamos si se está guardando una experiencia
+  mensajeGuardado = ''; //Mensaje para el resultado de la operación
+  yaEstaGuardada = false; //Variable con la que controlamos el guardado
 
-  // Controla si todavía se están cargando los datos.
-  cargando = true;
-
-  // Permite mostrar un mensaje si ocurre algún error.
-  mensajeError = '';
-
-  // Pestaña seleccionada por defecto.
-  seccionActiva = 'sobre';
-
-  // Controla si se está guardando una experiencia.
-  guardando = false;
-
-  // Mensaje que informa del resultado de la operación.
-  mensajeGuardado = '';
-
-  yaEstaGuardada = false;
-
-  // Control de la acción de planificar
+  //Controlamos la acción de planificar
   planificando = false;
   yaEstaPlanificada = false;
   mensajePlanificacion = '';
 
-  // Gestión de colecciones.
+  //Controlamos el inicio de una experiencia
+  iniciando = false;
+  mensajeInicio = '';
+
+  //Variables para gestionar las colecciones
   colecciones: Coleccion[] = [];
   mostrarSelectorColeccion = false;
   coleccionSeleccionada: number | null = null;
@@ -55,39 +43,38 @@ export class DetalleExperienciaComponent implements OnInit {
   agregandoColeccion = false;
   mensajeColeccion = '';
 
-  // Fecha prevista para realizar la experiencia.
-  fechaPrevista = '';
-  // Evita seleccionar fechas anteriores al día actual.
-  fechaMinima = new Date().toLocaleDateString('en-CA');
+  fechaPrevista = ''; //Fecha prevista para realizar la experiencia
+  fechaMinima = new Date().toLocaleDateString('en-CA'); //Evitamos seleccionar fechas anteriores a hoy
 
+  //Creamos el constructor
   constructor(
     private route: ActivatedRoute,
     private experienciasService: ExperienciasService,
     private coleccionesService: ColeccionesService
   ) { }
 
-  // Cambiar la sección visible al pulsar una pestaña.
+  //Cambiamos la sección visible al pulsar una pestaña
   cambiarSeccion(seccion: string): void {
     this.seccionActiva = seccion;
   }
 
-  // Guardar la experiencia en la cuenta del usuario.
+  //Guardamos la experiencia en la cuenta del usuario correspondiente
   guardarExperiencia(): void {
-    // Evitar realizar la operación si ya está en curso.
+    //Evitamos realizar una operación si ya está en curso
     if (this.guardando || this.yaEstaGuardada || !this.experiencia) {
       return;
     }
-    // Comprobar que el usuario ha iniciado sesión.
-    const token = localStorage.getItem('huella_token');
+    
+    const token = localStorage.getItem('huella_token'); //Comprobamos que el usuario ha iniciado sesión
 
-    if (!token) {
+    if (!token) { //En caso de que no haya iniciado sesión, mostramos mensaje
       this.mensajeGuardado = 'Inicia sesión para guardar esta experiencia.';
       return;
     }
 
     this.guardando = true;
     this.mensajeGuardado = '';
-    // Enviar la petición al servicio.
+    //Enviamos la petición al servicio
     this.experienciasService.guardarExperiencia(this.experiencia.id)
       .subscribe({
         next: () => {
@@ -110,7 +97,7 @@ export class DetalleExperienciaComponent implements OnInit {
       });
   }
 
-  // Planificar la experiencia en la cuenta del usuario.
+  //Creamos el método para planificar la experiencia
   planificarExperiencia(): void {
 
     if (!this.fechaPrevista) {
@@ -118,12 +105,12 @@ export class DetalleExperienciaComponent implements OnInit {
       return;
     }
 
-    // Evitar realizar la operación si ya está en curso.
+    //Evitamos realizar la operación si ya está en curso
     if (this.planificando || this.yaEstaPlanificada || !this.experiencia) {
       return;
     }
 
-    // Comprobar que el usuario ha iniciado sesión.
+    //Comprobamos que el usuario ha iniciado sesión, y, si no, mostramos mensaje
     const token = localStorage.getItem('huella_token');
 
     if (!token) {
@@ -134,7 +121,7 @@ export class DetalleExperienciaComponent implements OnInit {
     this.planificando = true;
     this.mensajePlanificacion = '';
 
-    // Enviar la petición al servicio.
+    //Enviar la petición al servicio
     this.experienciasService.planificarExperiencia(this.experiencia.id, this.fechaPrevista)
       .subscribe({
         next: () => {
@@ -157,7 +144,62 @@ export class DetalleExperienciaComponent implements OnInit {
       });
   }
 
-    // Abre el selector y carga las colecciones del usuario.
+
+  //Creamos el método para iniciar una experiencia 
+  iniciarExperiencia(): void {
+
+    //Comprobamos que hay una experiencia cargada
+    if (!this.experiencia || this.iniciando) {
+      return;
+    }
+
+    //Comprobamos que el usuario ha iniciado sesión
+    const token = localStorage.getItem('huella_token');
+
+    if (!token) {
+      this.mensajeInicio = 'Inicia sesión para comenzar esta experiencia.';
+      return;
+    }
+
+    //Evitamos iniciar una experiencia que ya esté en curso o realizada
+    if (
+      this.experiencia.estado === 'en_curso' ||
+      this.experiencia.estado === 'realizada'
+    ) {
+      this.mensajeInicio = 'Esta experiencia ya no se puede iniciar.';
+      return;
+    }
+
+    this.iniciando = true;
+    this.mensajeInicio = '';
+
+    //Solicitamos al backend que inicie la experiencia
+    this.experienciasService.iniciarExperiencia(this.experiencia.id)
+      .subscribe({
+        next: (respuesta) => {
+          this.iniciando = false;
+
+          //Actualizamos los datos de la experiencia
+          this.experiencia = respuesta.experiencia;
+          this.mensajeInicio = '¡Experiencia iniciada correctamente!';
+        },
+        error: (error) => {
+          this.iniciando = false;
+          console.error('Error al iniciar la experiencia:', error);
+
+          if (error.status === 401 || error.status === 403) {
+            this.mensajeInicio = 'No tienes permiso para iniciar esta experiencia.';
+          } else if (error.status === 409) {
+            this.mensajeInicio = 'Esta experiencia ya está en curso.';
+          } else {
+            this.mensajeInicio = 'No se ha podido iniciar la experiencia.';
+          }
+        }
+      });
+  }
+
+
+  //Abrimos el selector para cargar las colecciones del usuario
   abrirSelectorColeccion(): void {
 
     const token = localStorage.getItem('huella_token');
@@ -190,14 +232,14 @@ export class DetalleExperienciaComponent implements OnInit {
     });
   }
 
-  // Cierra el selector de colecciones.
+  //Cerramos el selector de colecciones
   cerrarSelectorColeccion(): void {
     this.mostrarSelectorColeccion = false;
     this.mensajeColeccion = '';
     this.coleccionSeleccionada = null;
   }
 
-  // Añade la experiencia actual a la colección seleccionada.
+  //Creamos el método para añadir la experiencia actual a la colección seleccionada
   agregarAColeccion(): void {
 
     if (!this.experiencia || !this.coleccionSeleccionada || this.agregandoColeccion) {
@@ -227,25 +269,24 @@ export class DetalleExperienciaComponent implements OnInit {
       });
   }
 
-  // Se ejecuta automáticamente cuando se carga el componente.
+  //Se ejecuta automáticamente cuando se carga el componente
   ngOnInit(): void {
     this.cargarExperiencia();
   }
 
-  // Obtiene el identificador de la experiencia desde la URL
-  // y solicita sus datos al servicio.
+  //Obtenemos el id de una experiencia desde su URL y solicitamos sus datos al servicio
   cargarExperiencia(): void {
 
     const id = Number(this.route.snapshot.paramMap.get('id'));
 
-    // Comprobamos que el identificador sea válido.
+    //Comprobamos que el id es válido.
     if (!Number.isInteger(id) || id <= 0) {
       this.mensajeError = 'El identificador de la experiencia no es válido.';
       this.cargando = false;
       return;
     }
 
-    // Solicitamos al backend la experiencia correspondiente.
+    //Solicitamos al back la experiencia correspondiente
     this.experienciasService.obtenerExperienciaPorId(id)
       .subscribe({
 

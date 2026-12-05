@@ -27,59 +27,53 @@ export interface Foto {
 // INTERFAZ EXPERIENCIA
 // Define la estructura de una experiencia obtenida de PostgreSQL.
 export interface Experiencia {
-  id: number;                       // Identificador de la experiencia.
-  usuario_id: number;               // ID del usuario propietario.
-  titulo: string;                   // Título de la experiencia.
-  descripcion: string | null;      // Descripción; puede ser nula.
-  ubicacion: string | null;        // Ubicación; puede ser nula.
-  categoria: string | null;
-  visibilidad: string;
-  latitud: number | null;          // Coordenada de latitud.
-  longitud: number | null;         // Coordenada de longitud.
-  estado: string;                   // Estado: guardada, planificada,
-                                    // en_curso o realizada.
-  fecha_experiencia: string | null; // Fecha de realización; puede ser nula.
-  fecha_creacion: string;           // Fecha de creación del registro.
-  usuario_nombre: string;           // Nombre del usuario propietario.
-  fotos: Foto[];                    // Array con las fotografías asociadas.
+  id: number;                       //Id de la experiencia
+  usuario_id: number;               //Id del usuario propietario
+  titulo: string;                   //Título de la experiencia
+  descripcion: string | null;      //Descripción, que puede ser nula
+  ubicacion: string | null;        //Ubicación, que puede ser nula
+  categoria: string | null;        //Categoría
+  visibilidad: string;             //Visibilidad de la especiencia
+  latitud: number | null;          //Coordenada de latitud
+  longitud: number | null;         //Coordenada de longitud
+  estado: string;                   //Estado: guardada, planificada, en curso...
+                                    
+  fecha_experiencia: string | null; //Fecha de realización, puede ser nula
+  fecha_inicio: string | null; //Fecha y hora en que comenzó la experiencia
+  fecha_fin: string | null;    //Fecha y hora en que terminó la experiencia
+  tiempo_acumulado_segundos: number;
+  fecha_reanudacion: string | null;
+  fecha_pausa: string | null;
+  fecha_creacion: string;           //Fecha de creación del registro
+  usuario_nombre: string;           //Nombre del usuario propietario
+  fotos: Foto[];                    //Array con las fots asociadas
   guardada?: boolean;
-  fecha_prevista?: string | null;   // Fecha prevista para realizar la experiencia.
+  fecha_prevista?: string | null;   //Fecha prevista para realizar la experiencia
 }
 
 
-// INTERFAZ RESPUESTA EXPERIENCIAS
-// Define la estructura completa de la respuesta de nuestra API.
+//INTERFAZ EXPERIENCIAS: define la estructura completa de la respuesta de la api
 export interface RespuestaExperiencias {
-  total: number;                    // Número total de experiencias.
-  experiencias: Experiencia[];     // Lista de experiencias recibidas.
+  total: number;                    //Número total de experiencias
+  experiencias: Experiencia[];     //Lista de experiencias recibidas
 }
 
 
-// DECORADOR INJECTABLE
-// Indica a Angular que esta clase puede utilizarse como servicio.
-// providedIn: 'root' hace que Angular lo registre globalmente,
-// por lo que podremos utilizarlo desde cualquier componente.
+//DECORADOR INJECTABLE: indica a Angular que esta clase puede utilizarse como servicio
 @Injectable({
   providedIn: 'root'
 })
 export class ExperienciasService {
 
-  // Dirección del endpoint de nuestro backend Express.
-  // Este endpoint devuelve las experiencias almacenadas en PostgreSQL.
+  //Dirección del endpoint de nuestro back Express que devuelve las experiencias almacenadas en PostgreSQL
   private apiUrl = 'http://localhost:3000/api/experiencias';
 
 
-  // CONSTRUCTOR
-  // Inyectamos HttpClient para poder realizar peticiones HTTP.
-  // Angular proporciona automáticamente esta dependencia.
+  //CONSTRUCTOR: con HttpClient realizamos peticiones HTTP
   constructor(private http: HttpClient) { }
 
 
-  // MÉTODO PARA OBTENER LAS EXPERIENCIAS
-  // Realiza una petición GET al endpoint definido en apiUrl.
-  //
-  // Observable<RespuestaExperiencias> indica que recibiremos
-  // una respuesta con el formato definido en nuestra interfaz.
+  //MÉTODO PARA OBTENER LAS EXPERIENCIAS: realizamos una petición GET al endpoint definido en apiUrl y Observable<RespuestaExperiencias> indica que recibiremos una respuesta con el formato definido
   obtenerExperiencias(): Observable<RespuestaExperiencias> {
     const token = localStorage.getItem('huella_token');
 
@@ -92,7 +86,7 @@ export class ExperienciasService {
       }
     );
   }
-  // Obtener una experiencia concreta mediante su identificador.
+  //Obtenemos una experiencia concreta mediante su id
   obtenerExperienciaPorId(id: number): Observable<{ experiencia: Experiencia }> {
     const token = localStorage.getItem('huella_token');
 
@@ -106,7 +100,7 @@ export class ExperienciasService {
     );
   }
 
-  // Crear una nueva experiencia
+  //Creamos una nueva experiencia
   crearExperiencia(datos: {
     titulo: string;
     descripcion?: string;
@@ -119,10 +113,10 @@ export class ExperienciasService {
     fecha_experiencia?: string;
   }): Observable<any> {
 
-    // Recuperar el token del usuario que ha iniciado sesión
+    //Recuperamos el token del usuario que ha iniciado la sesión
     const token = localStorage.getItem('huella_token');
 
-    // Enviar la experiencia al backend con el token de autenticación
+    //Enviamos la experiencia al back con el token
     return this.http.post(
       this.apiUrl,
       datos,
@@ -134,13 +128,11 @@ export class ExperienciasService {
     );
   }
 
-  // Subir varias fotografías de una experiencia
+  //Subimos varias fotos de una experiencia
   subirFotos(experienciaId: number, archivos: File[]): Observable<any> {
 
     const token = localStorage.getItem('huella_token');
-
     const peticiones = archivos.map(archivo => {
-
       const formulario = new FormData();
 
       formulario.append('imagen', archivo);
@@ -160,13 +152,12 @@ export class ExperienciasService {
     return forkJoin(peticiones);
   }
 
-  // Guardar una experiencia de otro usuario
+  //Guardamos una experiencia de otro usuario
   guardarExperiencia(experienciaId: number): Observable<any> {
-
-    // Recuperar el token del usuario que ha iniciado sesión
+    //Recuperamos el token del usuario que ha iniciado sesión
     const token = localStorage.getItem('huella_token');
 
-    // Enviar la petición al backend para guardar la experiencia
+    //Enviamos la petición al backend para guardar la experiencia
     return this.http.post(
       `${this.apiUrl}/${experienciaId}/guardar`,
       {},
@@ -178,8 +169,90 @@ export class ExperienciasService {
     );
   }
 
+
+  //Iniciamos una experiencia que pertenece al usuario registrado
+  iniciarExperiencia(
+    experienciaId: number
+  ): Observable<{ mensaje: string; experiencia: Experiencia }> {
+
+    //Recuperar el token del usuario que ha iniciado sesión
+    const token = localStorage.getItem('huella_token');
+
+    //Enviamos una petición POST al back para iniciar la experiencia
+    return this.http.post<{ mensaje: string; experiencia: Experiencia }>(
+      `${this.apiUrl}/${experienciaId}/iniciar`,
+      {},
+      {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
+    );
+  }
+
+
+  //Pausamos una experiencia que está en curso
+  pausarExperiencia(
+    experienciaId: number
+  ): Observable<{ mensaje: string; experiencia: Experiencia }> {
+    //Recuperamos el token del usuario autenticado
+    const token = localStorage.getItem('huella_token');
+
+    //Enviamos la petición POST al backend para pausar
+    return this.http.post<{ mensaje: string; experiencia: Experiencia }>(
+      `${this.apiUrl}/${experienciaId}/pausar`,
+      {},
+      {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
+    );
+  }
+
+
+  //Reanudamos una experiencia que está pausada
+  reanudarExperiencia(
+    experienciaId: number
+  ): Observable<{ mensaje: string; experiencia: Experiencia }> {
+
+    //Recuperar el token del usuario autenticado
+    const token = localStorage.getItem('huella_token');
+
+    //Enviar la petición POST al backend para reanudar
+    return this.http.post<{ mensaje: string; experiencia: Experiencia }>(
+      `${this.apiUrl}/${experienciaId}/reanudar`,
+      {},
+      {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
+    );
+  }
+
+
+  //Finalizamos una experiencia 
+  finalizarExperiencia(
+    experienciaId: number
+  ): Observable<{ mensaje: string; experiencia: Experiencia }> {
+
+    //Recuperar el token del usuario autenticado
+    const token = localStorage.getItem('huella_token');
+    //Enviamos la petición POST al backend para finalizar
+    return this.http.post<{ mensaje: string; experiencia: Experiencia }>(
+      `${this.apiUrl}/${experienciaId}/finalizar`,
+      {},
+      {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
+    );
+  }
+
   
-  // Planificar una experiencia indicando la fecha prevista
+  //Planificamos una experiencia indicando la fecha prevista
   planificarExperiencia(
     experienciaId: number,
     fechaPrevista: string
@@ -199,7 +272,7 @@ export class ExperienciasService {
       }
     );
   }
-  // Obtener las experiencias planificadas del usuario autenticado
+  //Obtenemos las experiencias planificadas del usuario con la sesión iniciada
   obtenerExperienciasPlanificadas(): Observable<{ experiencias: Experiencia[] }> {
 
     const token = localStorage.getItem('huella_token');
@@ -214,7 +287,7 @@ export class ExperienciasService {
     );
   }
 
-  // Obtener las experiencias guardadas
+  //Obtenemos las experiencias guardadas del usuario
   obtenerExperienciasGuardadas(): Observable<{ experiencias: Experiencia[] }> {
     const token = localStorage.getItem('huella_token');
 
@@ -227,7 +300,7 @@ export class ExperienciasService {
       }
     );
   }
-  // Quitar una experiencia de la lista de guardadas
+  //Quitamos una experiencia de la lista de guardadas
   quitarExperienciaGuardada(id: number): Observable<{ mensaje: string }> {
     const token = localStorage.getItem('huella_token');
 
@@ -241,7 +314,7 @@ export class ExperienciasService {
     );
   }
 
-  // Eliminar una experiencia propia.
+  //Eliminamos una experiencia propia
   eliminarExperiencia(id: number) {
     const token = localStorage.getItem('huella_token');
 
@@ -255,7 +328,7 @@ export class ExperienciasService {
     );
   }
 
-  // Obtener únicamente las experiencias creadas por el usuario autenticado
+  //Obtenemos las experiencias creadas por el usuario que ha iniciado sesión
   obtenerMisExperiencias(): Observable<RespuestaExperiencias> {
     const token = localStorage.getItem('huella_token');
 
@@ -270,7 +343,7 @@ export class ExperienciasService {
   }
 
 
-  // Actualizar la fecha prevista de una experiencia planificada
+  //Actualizamos la fecha prevista de una experiencia planificada
   actualizarFechaPrevista(
     experienciaId: number,
     fechaPrevista: string
@@ -291,7 +364,7 @@ export class ExperienciasService {
     );
   }
 
-  // Actualizar los datos de una experiencia existente
+  //Actualizamos los datos de una experiencia 
   actualizarExperiencia(
     experienciaId: number,
     datos: {

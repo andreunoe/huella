@@ -1,18 +1,18 @@
 
 const jwt = require('jsonwebtoken');
 
-// Permite acceder tanto a visitantes como a usuarios autenticados
+//Nos permite acceder tanto a visitantes como a usuarios autenticados
 function verificarTokenOpcional(req, res, next) {
 
   const authorization = req.headers.authorization;
 
-  // Si no se envía token, continúa como visitante
+  //Si no se envía token, continúa como visitante
   if (!authorization) {
     req.usuario = null;
     return next();
   }
 
-  // Comprobar el formato Bearer
+  //Comprobamos el formato Bearer
   const partes = authorization.split(' ');
 
   if (partes.length !== 2 || partes[0] !== 'Bearer') {
