@@ -1624,7 +1624,258 @@ app.post(
 );
 
 
+// Añadir una nota durante una experiencia, lo cual requiere autenticación y ser propietario de la experiencia.
+app.post(
+  '/api/experiencias/:id/notas',
+  verificarToken,
+  verificarPropietario,
+  async (req, res) => {
+    try {
+      const experienciaId = Number(req.params.id);
+      const { contenido } = req.body;
 
+      // Comprobar que el identificador es válido.
+      if (!Number.isInteger(experienciaId) || experienciaId <= 0) {
+        return res.status(400).json({
+          mensaje: 'El identificador de la experiencia no es válido.'
+        });
+      }
+
+      // Comprobar que la nota contiene texto.
+      if (
+        typeof contenido !== 'string' ||
+        contenido.trim().length === 0
+      ) {
+        return res.status(400).json({
+          mensaje: 'La nota no puede estar vacía.'
+        });
+      }
+
+      // Limitar la longitud de la nota.
+      if (contenido.trim().length > 5000) {
+        return res.status(400).json({
+          mensaje: 'La nota no puede superar los 5000 caracteres.'
+        });
+      }
+
+      // Comprobar que la experiencia existe y está en curso.
+      const consulta = await pool.query(
+        `SELECT id, estado
+         FROM experiencias
+         WHERE id = $1`,
+        [experienciaId]
+      );
+
+      if (consulta.rowCount === 0) {
+        return res.status(404).json({
+          mensaje: 'La experiencia no existe.'
+        });
+      }
+
+      if (consulta.rows[0].estado !== 'en_curso') {
+        return res.status(400).json({
+          mensaje: 'Solo puedes añadir notas a una experiencia en curso.'
+        });
+      }
+
+      // Guardar la nota en la tabla de registros.
+      const resultado = await pool.query(
+        `INSERT INTO registros_experiencia
+          (experiencia_id, tipo, contenido)
+         VALUES ($1, 'nota', $2)
+         RETURNING *`,
+        [experienciaId, contenido.trim()]
+      );
+
+      return res.status(201).json({
+        mensaje: 'La nota se ha guardado correctamente.',
+        nota: resultado.rows[0]
+      });
+
+    } catch (error) {
+      console.error('Error al guardar la nota:', error.message);
+
+      return res.status(500).json({
+        mensaje: 'No se ha podido guardar la nota.'
+      });
+    }
+  }
+);
+// Obtener las notas de una experiencia
+app.get('/api/experiencias/:id/notas', verificarToken, verificarPropietario, async (req, res) => {
+
+  try {
+
+    const experienciaId = Number(req.params.id);
+
+    // Comprobar que el identificador es válido
+    if (!Number.isInteger(experienciaId) || experienciaId <= 0) {
+      return res.status(400).json({
+        mensaje: 'El identificador de la experiencia no es válido.'
+      });
+    }
+
+    // Recuperar las notas de la experiencia, de más reciente a más antigua
+    const resultado = await pool.query(
+      `SELECT id, experiencia_id, tipo, contenido, fecha_registro
+       FROM public.registros_experiencia
+       WHERE experiencia_id = $1
+       AND tipo = 'nota'
+       ORDER BY fecha_registro DESC`,
+      [experienciaId]
+    );
+
+    return res.status(200).json({
+      total: resultado.rows.length,
+      notas: resultado.rows
+    });
+
+  } catch (error) {
+
+    console.error('Error al obtener las notas:', error);
+
+    return res.status(500).json({
+      mensaje: 'Error al recuperar las notas de la experiencia.'
+    });
+
+  }
+
+});
+
+
+// Registrar una posición GPS durante una experiencia
+app.post(
+  '/api/experiencias/:id/gps',
+  verificarToken,
+  verificarPropietario,
+  async (req, res) => {
+
+    try {
+
+      const experienciaId = Number(req.params.id);
+      const { latitud, longitud } = req.body;
+
+      // Comprobar que el identificador es válido
+      if (!Number.isInteger(experienciaId) || experienciaId <= 0) {
+        return res.status(400).json({
+          mensaje: 'El identificador de la experiencia no es válido.'
+        });
+      }
+
+      // Comprobar que las coordenadas son números válidos
+      if (
+        typeof latitud !== 'number' ||
+        typeof longitud !== 'number' ||
+        !Number.isFinite(latitud) ||
+        !Number.isFinite(longitud)
+      ) {
+        return res.status(400).json({
+          mensaje: 'Las coordenadas GPS no son válidas.'
+        });
+      }
+
+      // Comprobar que las coordenadas están dentro de sus rangos posibles
+      if (
+        latitud < -90 || latitud > 90 ||
+        longitud < -180 || longitud > 180
+      ) {
+        return res.status(400).json({
+          mensaje: 'Las coordenadas GPS están fuera de rango.'
+        });
+      }
+
+      // Comprobar que la experiencia existe y está en curso
+      const consulta = await pool.query(
+        `SELECT id, estado
+         FROM public.experiencias
+         WHERE id = $1`,
+        [experienciaId]
+      );
+
+      if (consulta.rowCount === 0) {
+        return res.status(404).json({
+          mensaje: 'La experiencia no existe.'
+        });
+      }
+
+      if (consulta.rows[0].estado !== 'en_curso') {
+        return res.status(400).json({
+          mensaje: 'Solo puedes registrar posiciones GPS en una experiencia en curso.'
+        });
+      }
+
+      // Guardar la posición GPS en la tabla de registros
+      const resultado = await pool.query(
+        `INSERT INTO public.registros_experiencia
+          (experiencia_id, tipo, latitud, longitud)
+         VALUES ($1, 'gps', $2, $3)
+         RETURNING *`,
+        [experienciaId, latitud, longitud]
+      );
+
+      return res.status(201).json({
+        mensaje: 'La posición GPS se ha guardado correctamente.',
+        punto: resultado.rows[0]
+      });
+
+    } catch (error) {
+
+      console.error('Error al guardar la posición GPS:', error);
+
+      return res.status(500).json({
+        mensaje: 'No se ha podido guardar la posición GPS.'
+      });
+
+    }
+
+  }
+);
+// Obtener todas las posiciones GPS de una experiencia
+app.get(
+  '/api/experiencias/:id/gps',
+  verificarToken,
+  verificarPropietario,
+  async (req, res) => {
+    try {
+      const experienciaId = Number(req.params.id);
+
+      // Comprobar que el identificador sea válido
+      if (!Number.isInteger(experienciaId) || experienciaId <= 0) {
+        return res.status(400).json({
+          mensaje: 'El identificador de la experiencia no es válido.'
+        });
+      }
+
+      // Recuperar las posiciones GPS ordenadas cronológicamente
+      const resultado = await pool.query(
+        `SELECT
+          id,
+          experiencia_id,
+          tipo,
+          latitud,
+          longitud,
+          fecha_registro
+         FROM public.registros_experiencia
+         WHERE experiencia_id = $1
+           AND tipo = 'gps'
+         ORDER BY fecha_registro ASC`,
+        [experienciaId]
+      );
+
+      return res.status(200).json({
+        total: resultado.rowCount,
+        puntos: resultado.rows
+      });
+
+    } catch (error) {
+      console.error('Error al obtener las posiciones GPS:', error);
+
+      return res.status(500).json({
+        mensaje: 'No se han podido recuperar las posiciones GPS.'
+      });
+    }
+  }
+);
 
 
 

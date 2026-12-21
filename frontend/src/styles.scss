@@ -1,1 +1,19 @@
-/* You can add global styles to this file, and also import other style files */
+/* Evitar que los estilos globales alteren los mosaicos de Leaflet */
+.leaflet-container img {
+  max-width: none !important;
+  max-height: none !important;
+}
+
+/* Comprobación temporal de los estilos de Leaflet */
+.leaflet-tile-container {
+  position: absolute !important;
+}
+
+.leaflet-tile {
+  position: absolute !important;
+}
+
+/* Recuperar el posicionamiento correcto de las capas de Leaflet 
+.leaflet-pane {
+  position: absolute !important;
+}*/

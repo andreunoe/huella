@@ -20,6 +20,7 @@ import { MiPerfilComponent } from './pages/mi-perfil/mi-perfil.component';
 import { EstadisticasComponent } from './pages/estadisticas/estadisticas.component';
 import { ExperienciaEnCursoComponent } from './pages/experiencia-en-curso/experiencia-en-curso.component';
 import { FooterComponent } from './shared/footer/footer.component';
+import { MapaRecorridoComponent } from './shared/mapa-recorrido/mapa-recorrido.component';
 
 @NgModule({
   declarations: [
@@ -38,7 +39,8 @@ import { FooterComponent } from './shared/footer/footer.component';
     MiPerfilComponent,
     EstadisticasComponent,
     ExperienciaEnCursoComponent,
-    FooterComponent
+    FooterComponent,
+    MapaRecorridoComponent
   ],
   imports: [
     BrowserModule,

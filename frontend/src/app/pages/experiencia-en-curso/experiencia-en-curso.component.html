@@ -87,26 +87,149 @@
           <!-- Botones para añadir notas, ubicación o imágenes -->
           <div class="acciones-registro">
 
-            <button type="button" class="boton-registro" disabled>
+            <!--<button type="button" class="boton-registro" disabled>
               <span class="icono-registro" aria-hidden="true">📍</span>
-              <span>Ver ubicación</span>
+              <span>Añadir ubicación</span>
+            </button>-->
+            <button
+                type="button"
+                class="boton-registro"
+                (click)="seguimientoGPSActivo ? detenerSeguimientoGPS() : iniciarSeguimientoGPS()"
+                [disabled]="experiencia.estado !== 'en_curso' || cargandoGPS">
+
+                <span class="icono-registro" aria-hidden="true">📍</span>
+                <span>
+                    {{
+                        cargandoGPS
+                        ? 'Obteniendo ubicación...'
+                        : seguimientoGPSActivo
+                        ? 'Detener seguimiento GPS'
+                        : 'Iniciar seguimiento GPS'
+                    }}
+                </span>
             </button>
 
-            <button type="button" class="boton-registro" disabled>
+            <!--<button type="button" class="boton-registro" disabled>
               <span class="icono-registro" aria-hidden="true">📸</span>
               <span>Nueva fotografía</span>
+            </button>-->            
+            <!-- SECCIÓN PARA AÑADIR FOTOGRAFÍAS -->
+            <div class="seccion-fotografias">
+
+            <!-- Botón para mostrar u ocultar el formulario -->
+            <button
+                type="button"
+                class="boton-registro"
+                (click)="mostrarFormularioFotos = !mostrarFormularioFotos"
+                [disabled]="experiencia.estado !== 'en_curso' || subiendoFotos"
+            >
+                📷
+                {{ mostrarFormularioFotos ? 'Cerrar' : 'Nueva fotografía' }}
             </button>
 
-            <button type="button" class="boton-registro" disabled>
+            <!-- Formulario de fotografías -->
+            <div *ngIf="mostrarFormularioFotos" class="formulario-fotografias">
+                <h3>Añadir fotografías</h3>
+                <p>Guarda imágenes de los lugares y momentos que estás viviendo.</p>
+
+                <!-- Selector de fotografías -->
+                <input
+                    type="file"
+                    id="selector-fotografias"
+                    accept="image/jpeg,image/png,image/webp,image/gif"
+                    multiple
+                    (change)="seleccionarFotos($event)"
+                    [disabled]="subiendoFotos"
+                >
+
+                <!-- Archivos seleccionados -->
+                <p *ngIf="archivosSeleccionados.length > 0">
+                    {{ archivosSeleccionados.length }} fotografía(s) seleccionada(s).
+                </p>
+
+                <!-- Botón para subir -->
+                <button
+                    type="button"
+                    (click)="subirFotografias()"
+                    [disabled]="archivosSeleccionados.length === 0 || subiendoFotos"
+                >
+                    {{ subiendoFotos ? 'Subiendo fotografías...' : 'Subir fotografías' }}
+                </button>
+
+                <!-- Mensaje de resultado -->
+                <p *ngIf="mensajeFotos" role="status">
+                    {{ mensajeFotos }}
+                </p>
+            </div>
+            </div>
+
+            <!--<button type="button" class="boton-registro" disabled>
               <span class="icono-registro" aria-hidden="true">📝</span>
               <span>Nueva nota</span>
+            </button>-->
+            <button
+                type="button"
+                class="boton-registro"
+                [disabled]="experiencia.estado !== 'en_curso' || guardandoNota"
+                (click)="mostrarFormularioNota = !mostrarFormularioNota"
+            >
+                <span class="icono-registro" aria-hidden="true">📝</span>
+                <span>Nueva nota</span>
             </button>
 
           </div>
 
+
+          <!-- Formulario para añadir una nota -->
+          <section
+            *ngIf="mostrarFormularioNota"
+            class="formulario-nota"
+            aria-labelledby="titulo-formulario-nota"
+          >
+
+            <h2 id="titulo-formulario-nota">Añadir una nota</h2>
+
+            <label for="contenido-nota">
+              ¿Qué quieres recordar de este momento?
+            </label>
+
+            <textarea
+              id="contenido-nota"
+              name="contenidoNota"
+              [(ngModel)]="contenidoNota"
+              rows="4"
+              maxlength="5000"
+              placeholder="Escribe aquí tus observaciones..."
+              [disabled]="guardandoNota"
+            ></textarea>
+
+            <div class="acciones-nota">
+
+              <button
+                type="button"
+                class="boton-guardar-nota"
+                [disabled]="guardandoNota || !contenidoNota.trim()"
+                (click)="guardarNota()"
+              >
+                {{ guardandoNota ? 'Guardando...' : 'Guardar nota' }}
+              </button>
+
+              <button
+                type="button"
+                class="boton-cancelar-nota"
+                [disabled]="guardandoNota"
+                (click)="mostrarFormularioNota = false"
+              >
+                Cancelar
+              </button>
+
+            </div>
+
+          </section>
+
         </div>
 
-        <!-- Espacio reservado para el mapa -->
+        <!-- Espacio reservado para el mapa 
         <section class="panel-mapa" aria-label="Mapa del recorrido">
 
           <div class="mapa-placeholder">
@@ -121,6 +244,16 @@
 
           </div>
 
+        </section>-->
+        <!-- Mapa interactivo del recorrido GPS -->
+        <section class="panel-mapa" aria-label="Mapa del recorrido">
+
+            <h2>Tu recorrido</h2>
+            <app-mapa-recorrido [puntos]="puntosGPS"></app-mapa-recorrido>
+
+            <p *ngIf="puntosGPS.length === 0" class="mensaje-sin-gps">
+                Todavía no hay posiciones GPS registradas. Inicia el seguimiento GPS para dibujar tu recorrido.
+            </p>
         </section>
 
       </section>
@@ -132,12 +265,54 @@
 
         <div class="lista-registros">
 
-          <!-- Falta conectar los registros reales -->
-          <div class="registros-vacios">
-            <span aria-hidden="true">🕗</span>
-            <p>Todavía no has añadido registros a esta experiencia.</p>
-            <span>Aquí aparecerán tus fotografías, ubicaciones y notas.</span>
-          </div>
+            <!-- Número de posiciones GPS recuperadas -->
+            <div class="resumen-gps" *ngIf="puntosGPS.length > 0">
+                <span aria-hidden="true">📍</span>
+                <strong>Puntos GPS registrados:</strong>
+                <span>{{ puntosGPS.length }}</span>
+            </div>
+
+            <!-- Mensaje cuando todavía no hay notas ni fotografías -->
+            <div *ngIf="notas.length === 0 && experiencia.fotos.length === 0" class="registros-vacios">
+                <span aria-hidden="true">🕗</span>
+                <p>Todavía no has añadido registros a esta experiencia.</p>
+                <span>Aquí aparecerán tus fotografías, ubicaciones y notas.</span>
+            </div>
+
+            <!-- Fotografías guardadas durante la experiencia -->
+            <article *ngFor="let foto of experiencia.fotos" class="registro-fotografia">
+                <div class="cabecera-registro">
+                    <span aria-hidden="true">📷</span>
+                    <strong>Fotografía</strong>
+
+                    <time [attr.datetime]="foto.fecha_creacion">
+                        {{ foto.fecha_creacion | date:'dd/MM/yyyy HH:mm' }}
+                    </time>
+                </div>
+
+                <img
+                    [src]="'http://localhost:3000' + foto.url"
+                    [alt]="foto.descripcion || 'Fotografía de la experiencia'"
+                    class="imagen-registro"
+                >
+
+                <p *ngIf="foto.descripcion">{{ foto.descripcion }}</p>
+            </article>
+
+            <!-- Notas guardadas durante la experiencia -->
+            <article *ngFor="let nota of notas" class="registro-nota">
+
+                <div class="cabecera-registro">
+                    <span aria-hidden="true">📝</span>
+                    <strong>Nota</strong>
+
+                    <time [attr.datetime]="nota.fecha_registro">
+                        {{ nota.fecha_registro | date:'dd/MM/yyyy HH:mm' }}
+                    </time>
+                </div>
+
+                <p>{{ nota.contenido }}</p>
+            </article>
 
         </div>
 

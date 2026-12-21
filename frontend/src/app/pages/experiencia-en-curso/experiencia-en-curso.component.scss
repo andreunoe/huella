@@ -150,7 +150,7 @@
   font-family: inherit;
   font-size: 14px;
   font-weight: 700;
-  cursor: not-allowed;
+  cursor: pointer;
   opacity: 1;
 }
 
@@ -162,8 +162,86 @@
   font-size: 18px;
 }
 
+// Formulario para añadir notas
+.formulario-nota {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid #dce5dc;
+  border-radius: 10px;
+  background-color: #ffffff;
+}
+
+.formulario-nota h2 {
+  margin: 0;
+  color: #245c47;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.formulario-nota label {
+  color: #506b5c;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.formulario-nota textarea {
+  width: 100%;
+  min-height: 100px;
+  padding: 12px;
+  border: 1px solid #dce3d6;
+  border-radius: 7px;
+  background-color: #f7f7f1;
+  color: #244b3d;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.formulario-nota textarea:focus {
+  outline: 2px solid #8eae98;
+  border-color: #28664e;
+}
+
+.acciones-nota {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.boton-guardar-nota,
+.boton-cancelar-nota {
+  min-height: 40px;
+  padding: 9px 16px;
+  border: none;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.boton-guardar-nota {
+  background-color: #28664e;
+  color: #ffffff;
+}
+
+.boton-cancelar-nota {
+  background-color: #e8ecdf;
+  color: #244b3d;
+}
+
+.boton-guardar-nota:disabled,
+.boton-cancelar-nota:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
 //Mapa
 .panel-mapa {
+  position: relative;
   min-width: 0;
   min-height: 390px;
   overflow: hidden;
@@ -208,6 +286,16 @@
   font-size: 22px;
   font-weight: 800;
 }
+.panel-mapa h2 {
+  display: block;
+  position: relative;
+  z-index: 20;
+  margin: 0 0 10px;
+  padding: 20px 20px 0;
+  color: #285d48;
+  font-size: 22px;
+  font-weight: 800;
+}
 
 .mapa-placeholder p {
   max-width: 330px;
@@ -245,6 +333,43 @@
 
 .lista-registros {
   width: 100%;
+}
+
+// Notas registradas durante la experiencia
+.registro-nota {
+  padding: 16px 18px;
+  margin-bottom: 12px;
+  border: 1px solid #e5eae2;
+  border-radius: 9px;
+  background-color: #fafbf8;
+}
+
+.cabecera-registro {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-bottom: 10px;
+  color: #28664e;
+}
+
+.cabecera-registro strong {
+  font-size: 13px;
+}
+
+.cabecera-registro time {
+  margin-left: auto;
+  color: #89968d;
+  font-size: 11px;
+}
+
+.registro-nota p {
+  margin: 0;
+  color: #405b4b;
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .registros-vacios {
@@ -430,6 +555,28 @@
   .registros-vacios > span:last-child {
     font-size: 11px;
   }
+
+    .formulario-nota {
+    padding: 15px;
+  }
+
+  .acciones-nota {
+    flex-direction: column;
+  }
+
+  .boton-guardar-nota,
+  .boton-cancelar-nota {
+    width: 100%;
+  }
+
+  .registro-nota {
+    padding: 13px;
+  }
+
+  .cabecera-registro time {
+    width: 100%;
+    margin-left: 27px;
+  }
 }
 
 /*Evitamos el desbordamiento en dispositivos demasiado estrechos*/
@@ -454,3 +601,73 @@
     font-size: 9px;
   }
 }
+
+
+/* REGISTROS DE FOTOGRAFÍAS */
+
+.registro-fotografia {
+  background-color: #FFFFFF;
+  border: 1px solid #E5E8E2;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 18px;
+}
+
+/* Cabecera de cada registro */
+
+.cabecera-registro {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+
+  strong {
+    color: #245C45;
+    font-size: 0.95rem;
+  }
+
+  time {
+    margin-left: auto;
+    color: #777F78;
+    font-size: 0.8rem;
+  }
+}
+
+/* Imagen del registro */
+
+.imagen-registro {
+  display: block;
+  width: 100%;
+  max-height: 420px;
+  object-fit: cover;
+  border-radius: 9px;
+  margin-top: 8px;
+}
+
+/* Descripción de la fotografía */
+
+.registro-fotografia p {
+  color: #202923;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  margin-top: 12px;
+}
+
+/* Adaptación a pantallas pequeñas */
+
+@media (max-width: 600px) {
+
+  .registro-fotografia {
+    padding: 12px;
+  }
+
+  .imagen-registro {
+    max-height: 300px;
+  }
+
+  .cabecera-registro time {
+    font-size: 0.72rem;
+  }
+
+}
+

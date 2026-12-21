@@ -5,7 +5,7 @@ import { Injectable } from '@angular/core';
 
 // Importamos HttpClient, que permite realizar peticiones HTTP
 // desde Angular hacia nuestro backend de Node.js y Express.
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders  } from '@angular/common/http';
 
 // Importamos Observable, que representa datos que recibiremos
 // de forma asíncrona desde el backend.
@@ -21,6 +21,16 @@ export interface Foto {
   descripcion: string | null;      // Descripción; puede estar vacía.
   fecha_creacion: string;           // Fecha en la que se creó el registro.
   es_portada: boolean;
+}
+
+// Estructura de una posición GPS registrada
+export interface PuntoGPS {
+  id: number;
+  experiencia_id: number;
+  tipo: 'gps';
+  latitud: number | string;
+  longitud: number | string;
+  fecha_registro: string;
 }
 
 
@@ -243,6 +253,83 @@ export class ExperienciasService {
     return this.http.post<{ mensaje: string; experiencia: Experiencia }>(
       `${this.apiUrl}/${experienciaId}/finalizar`,
       {},
+      {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
+    );
+  }
+
+
+  //Método que nos permite añadir una nota a una experiencia en curso
+  anadirNota(
+    experienciaId: number,
+    contenido: string
+  ): Observable<{ mensaje: string; nota: any }> {
+
+    //Recuperamos el token del usuario autenticado
+    const token = localStorage.getItem('huella_token');
+
+    //Enviamos la petición POST al backend para guardar la nota
+    return this.http.post<{ mensaje: string; nota: any }>(
+      `${this.apiUrl}/${experienciaId}/notas`,
+      { contenido },
+      {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
+    );
+  }
+  //Obtenemos las notas de una experiencia
+  obtenerNotas(experienciaId: number): Observable<{
+    total: number;
+    notas: any[];
+  }> {
+
+    const token = localStorage.getItem('huella_token');
+    const headers = new HttpHeaders({
+      Authorization: `Bearer ${token}`
+    });
+
+    return this.http.get<{
+      total: number;
+      notas: any[];
+    }>(`${this.apiUrl}/${experienciaId}/notas`, { headers });
+  }
+
+  // Registrar una nueva posición GPS
+  registrarPosicionGPS(
+    experienciaId: number,
+    latitud: number,
+    longitud: number
+  ): Observable<{ mensaje: string; punto: PuntoGPS }> {
+
+    const token = localStorage.getItem('huella_token');
+
+    return this.http.post<{ mensaje: string; punto: PuntoGPS }>(
+      `${this.apiUrl}/${experienciaId}/gps`,
+      {
+        latitud,
+        longitud
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
+    );
+  }
+  // Obtener todas las posiciones GPS de una experiencia
+  obtenerPosicionesGPS(
+    experienciaId: number
+  ): Observable<{ total: number; puntos: PuntoGPS[] }> {
+
+    const token = localStorage.getItem('huella_token');
+
+    return this.http.get<{ total: number; puntos: PuntoGPS[] }>(
+      `${this.apiUrl}/${experienciaId}/gps`,
       {
         headers: {
           Authorization: `Bearer ${token}`

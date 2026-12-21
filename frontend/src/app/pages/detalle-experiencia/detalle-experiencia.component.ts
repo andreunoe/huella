@@ -26,6 +26,8 @@ export class DetalleExperienciaComponent implements OnInit {
   mensajeGuardado = ''; //Mensaje para el resultado de la operación
   yaEstaGuardada = false; //Variable con la que controlamos el guardado
 
+  notas: any[] = []; //Notas asociadas a una experiencia
+
   //Controlamos la acción de planificar
   planificando = false;
   yaEstaPlanificada = false;
@@ -290,11 +292,29 @@ export class DetalleExperienciaComponent implements OnInit {
     this.experienciasService.obtenerExperienciaPorId(id)
       .subscribe({
 
+        /*next: (respuesta) => {
+          this.experiencia = respuesta.experiencia;
+          this.yaEstaGuardada = respuesta.experiencia.guardada === true;
+          this.cargando = false;
+        },*/
         next: (respuesta) => {
           this.experiencia = respuesta.experiencia;
           this.yaEstaGuardada = respuesta.experiencia.guardada === true;
           this.cargando = false;
-        },
+          //Recuperamos las notas guardadas de esta experiencia
+          this.experienciasService.obtenerNotas(id).subscribe({
+
+          next: (respuestaNotas) => {
+            this.notas = respuestaNotas.notas;
+          },
+
+          error: (error) => {
+            console.error('Error al recuperar las notas:', error);
+            this.notas = [];
+          }
+
+      });
+  },
 
         error: (error) => {
           console.error('Error al cargar la experiencia:', error);
