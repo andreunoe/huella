@@ -1,5 +1,6 @@
 //Importamos componentes y servicios
 import { Component } from '@angular/core';
+import { Router } from '@angular/router';
 import { UsuariosService } from '../../services/usuarios.service';
 
 @Component({
@@ -19,7 +20,7 @@ export class RegistroComponent {
   //Estado de registro
   registrando = false;
 
-  constructor(private usuariosService: UsuariosService) {}
+  constructor(private usuariosService: UsuariosService, private router: Router) {}
 
   registrarUsuario(): void { //Creamos la función para registrar el usuario
 
@@ -67,7 +68,7 @@ export class RegistroComponent {
     //Enviamos los datos al servicio de usuarios
     this.usuariosService.registrarUsuario(datos).subscribe({
 
-      next: (respuesta) => {
+      /*next: (respuesta) => {
         this.mensajeExito = respuesta.mensaje;
 
         //Limpiamos el formulario después del registro
@@ -76,6 +77,40 @@ export class RegistroComponent {
         this.password = '';
         this.confirmarPassword = '';
         this.registrando = false;
+      },*/
+      next: (respuesta) => {
+        this.mensajeExito = respuesta.mensaje;
+
+        //Iniciamos sesión automáticamente después del registro
+        const datosLogin = {
+          email: datos.email,
+          password: datos.password
+        };
+
+        this.usuariosService.iniciarSesion(datosLogin).subscribe({
+          next: (respuestaLogin) => {
+            //Guardamos el token y los datos del usuario
+            localStorage.setItem('huella_token', respuestaLogin.token);
+            localStorage.setItem(
+              'huella_usuario',
+            JSON.stringify(respuestaLogin.usuario)
+          );
+
+          //Redirigimos a Mi Perfil
+          this.router.navigate(['/perfil']);
+          },
+          error: () => {
+            this.mensajeError =
+              'La cuenta se ha creado, pero no se ha podido iniciar sesión automáticamente. Accede desde el formulario de inicio de sesión.';
+            this.registrando = false;
+          }
+        });
+
+        //Limpiamos el formulario
+        this.nombre = '';
+        this.email = '';
+        this.password = '';
+        this.confirmarPassword = '';
       },
 
       error: (error) => { //Mensajes de error

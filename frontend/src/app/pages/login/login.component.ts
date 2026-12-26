@@ -1,5 +1,6 @@
 //Importamos componentes y servicios
 import { Component } from '@angular/core';
+import { Router } from '@angular/router';
 import { UsuariosService } from '../../services/usuarios.service';
 
 @Component({
@@ -21,7 +22,7 @@ export class LoginComponent {
   iniciandoSesion = false;
 
   //Cargamos el servicio de usuarios
-  constructor(private usuariosService: UsuariosService) {}
+  constructor(private usuariosService: UsuariosService, private router: Router) {}
 
   //Creamos la función que se ejecuta al enviar el formulario
   iniciarSesion(): void {
@@ -67,6 +68,9 @@ export class LoginComponent {
         this.iniciandoSesion = false;
 
         console.log('Usuario autenticado:', respuesta.usuario);
+
+        // Redirigimos al usuario a la página de Inicio
+        this.router.navigate(['/inicio']);
       },
 
       //Si se produce algún error, mostramos los correspondientes mensajes

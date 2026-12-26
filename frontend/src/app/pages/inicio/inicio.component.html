@@ -130,6 +130,21 @@
 
             <!-- Información -->
             <div class="experience-info">
+              
+                <div class="experience-labels">
+                    <span
+                        class="estado-etiqueta"
+                        *ngIf="experiencia.etiqueta"
+                        [ngClass]="'estado-' + experiencia.etiqueta"
+                    >
+                        {{
+                            experiencia.etiqueta === 'realizada' ? 'Realizada' :
+                            experiencia.etiqueta === 'en_curso' ? 'En curso' :
+                            experiencia.etiqueta === 'planificada' ? 'Planificada' :
+                            experiencia.etiqueta === 'guardada' ? 'Guardada' : ''
+                        }}
+                    </span>
+                </div>
 
               <h3>
                 <a [routerLink]="['/experiencia', experiencia.id]" class="experience-title-link">{{ experiencia.titulo }}</a>
@@ -138,7 +153,7 @@
               <p *ngIf="experiencia.descripcion" class="experience-description">{{ experiencia.descripcion }}</p>
               <p *ngIf="experiencia.ubicacion" class="experience-location">{{ experiencia.ubicacion }}</p>
 
-              <span class="experience-state">{{ experiencia.estado }}</span>
+              <!--<span class="experience-state">{{ experiencia.estado }}</span>-->
             </div>
 
           </article>
@@ -155,13 +170,14 @@
       <!-- MAPA Y DESCUBRIMIENTO -->
       <aside id="mapa" class="map-section">
 
-        <div class="map-placeholder">
+        <!--<div class="map-placeholder">
           <div class="map-placeholder-content">
             <span class="map-placeholder-icon" aria-hidden="true">🌍</span>
             <p>Mapa de experiencias</p>
             <span>Próximamente</span>
           </div>
-        </div>
+        </div>-->
+        <app-mapa-experiencias-cercanas></app-mapa-experiencias-cercanas>
 
         <div class="nearby-message">
           <h2>¿Buscas experiencias cerca de ti?</h2>

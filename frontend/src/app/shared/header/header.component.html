@@ -22,8 +22,8 @@
   <!-- Navegación de escritorio -->
   <nav class="main-nav" aria-label="Navegación principal">
     <a routerLink="/">Inicio</a>
-    <a routerLink="/" fragment="experiencias">Explorar</a>
-    <a routerLink="/mi-perfil">Mi Huella</a>
+    <a routerLink="/explorar">Explorar</a>
+    <a *ngIf="sesionIniciada" routerLink="/mi-perfil">Mi Huella</a>
   </nav>
 
   <!-- Acceso y menú de usuario -->

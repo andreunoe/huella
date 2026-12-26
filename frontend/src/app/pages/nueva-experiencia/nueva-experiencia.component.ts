@@ -1,5 +1,6 @@
 //Importamos componentes y servicios
 import { Component } from '@angular/core';
+import { Router } from '@angular/router';
 import { ExperienciasService } from '../../services/experiencias.service';
 
 @Component({
@@ -25,7 +26,8 @@ export class NuevaExperienciaComponent {
   error: string = '';
 
   constructor(
-    private experienciasService: ExperienciasService
+    private experienciasService: ExperienciasService,
+    private router: Router
   ) {}
 
   //Guardamos la experiencia y, después, subir sus fotos
@@ -59,6 +61,7 @@ export class NuevaExperienciaComponent {
           this.mensaje = respuesta.mensaje;
           this.limpiarFormulario();
           this.cargando = false;
+          this.router.navigate(['/mis-experiencias']);
           return;
         }
 
@@ -78,6 +81,7 @@ export class NuevaExperienciaComponent {
             this.mensaje = 'Experiencia creada y fotografías subidas correctamente.';
             this.limpiarFormulario();
             this.cargando = false;
+            this.router.navigate(['/mis-experiencias']);
           },
 
           error: () => {

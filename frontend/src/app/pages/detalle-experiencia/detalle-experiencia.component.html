@@ -87,19 +87,21 @@
 
             <div class="indicador">
                 <span class="indicador-icono" aria-hidden="true">📈</span>
-                <span class="indicador-valor">—</span>
+                <span class="indicador-valor">{{ experiencia.distancia !== null ? (experiencia.distancia + ' km') : '—' }}</span>
                 <span class="indicador-titulo">Distancia</span>
             </div>
 
             <div class="indicador">
                 <span class="indicador-icono" aria-hidden="true">⏱️</span>
-                <span class="indicador-valor">—</span>
+                <span class="indicador-valor">{{ experiencia.tiempo_acumulado_segundos > 0
+                ? (experiencia.tiempo_acumulado_segundos / 3600 | number:'1.0-1') + ' h'
+                : '—' }}</span>
                 <span class="indicador-titulo">Duración</span>
             </div>
 
             <div class="indicador">
                 <span class="indicador-icono" aria-hidden="true">⛰️</span>
-                <span class="indicador-valor">—</span>
+                <span class="indicador-valor">{{ experiencia.dificultad || '—' }}</span>
                 <span class="indicador-titulo">Dificultad</span>
             </div>
 
@@ -162,6 +164,7 @@
 
                 {{ iniciando ? 'Iniciando...' :
                     experiencia.estado === 'en_curso' ? 'En curso' :
+                    experiencia.estado === 'pausada' ? 'Retomar' :
                     experiencia.estado === 'realizada' ? 'Realizada' :
                     'Realizar' }}
             </button>
@@ -237,19 +240,21 @@
 
     <!-- Sección: Ruta -->
     <section
-      id="ruta"
-      class="seccion-detalle"
-      *ngIf="seccionActiva === 'ruta'">
+        id="ruta"
+        class="seccion-detalle"
+        *ngIf="seccionActiva === 'ruta'">
 
-      <h2>Ruta</h2>
+        <h2>Ruta</h2>
 
-      <p *ngIf="experiencia.latitud !== null && experiencia.longitud !== null">
-        Coordenadas: {{ experiencia.latitud }}, {{ experiencia.longitud }}
-      </p>
+        <p *ngIf="experiencia.latitud !== null && experiencia.longitud !== null">Coordenadas: {{ experiencia.latitud }}, {{ experiencia.longitud }}</p>
 
-      <p *ngIf="experiencia.latitud === null || experiencia.longitud === null">
-        Todavía no hay información geográfica disponible.
-      </p>
+        <div class="mapa-ruta-detalle">
+            <app-mapa-recorrido
+                [puntos]="experiencia.puntos_gps || []">
+            </app-mapa-recorrido>
+        </div>
+
+        <p *ngIf="!experiencia.puntos_gps || experiencia.puntos_gps.length === 0">Todavía no hay posiciones GPS registradas para esta experiencia.</p>
 
     </section>
 
@@ -283,7 +288,9 @@
       <h2>Realizaciones</h2>
 
       <p>
-        Aquí se mostrarán las realizaciones de esta experiencia.
+        Esta experiencia se ha realizado
+        <strong>{{ experiencia?.total_realizaciones ?? 0 }}</strong>
+        {{ experiencia?.total_realizaciones === 1 ? 'vez' : 'veces' }}.
       </p>
 
     </section>

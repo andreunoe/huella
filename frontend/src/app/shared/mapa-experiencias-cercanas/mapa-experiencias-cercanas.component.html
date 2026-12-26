@@ -1,0 +1,16 @@
+
+<div class="mapa-cercano-container">
+
+  <div
+    id="mapa-experiencias-cercanas"
+    class="mapa-cercano"
+    role="application"
+    aria-label="Mapa de experiencias públicas en curso cercanas"
+  ></div>
+
+  <div class="mapa-cercano-mensaje" aria-live="polite">
+    <span *ngIf="cargando" class="indicador-carga"></span>
+    {{ mensaje }}
+  </div>
+
+</div>

@@ -21,6 +21,9 @@ import { EstadisticasComponent } from './pages/estadisticas/estadisticas.compone
 import { ExperienciaEnCursoComponent } from './pages/experiencia-en-curso/experiencia-en-curso.component';
 import { FooterComponent } from './shared/footer/footer.component';
 import { MapaRecorridoComponent } from './shared/mapa-recorrido/mapa-recorrido.component';
+import { MapaExperienciasCercanasComponent } from './shared/mapa-experiencias-cercanas/mapa-experiencias-cercanas.component';
+import { ExplorarComponent } from './pages/explorar/explorar.component';
+import { MapaHuellaColectivaComponent } from './components/mapa-huella-colectiva/mapa-huella-colectiva.component';
 
 @NgModule({
   declarations: [
@@ -40,7 +43,11 @@ import { MapaRecorridoComponent } from './shared/mapa-recorrido/mapa-recorrido.c
     EstadisticasComponent,
     ExperienciaEnCursoComponent,
     FooterComponent,
-    MapaRecorridoComponent
+    MapaRecorridoComponent,
+    //MapaRecorridoComponent,
+    MapaExperienciasCercanasComponent,
+    ExplorarComponent,
+    MapaHuellaColectivaComponent
   ],
   imports: [
     BrowserModule,

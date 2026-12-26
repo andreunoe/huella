@@ -16,7 +16,8 @@
     </div>
 
     <!-- Contenido principal de la experiencia -->
-    <ng-container *ngIf="!cargando && !mensajeError && experiencia">
+    <!--<ng-container *ngIf="!cargando && !mensajeError && experiencia">-->
+    <ng-container *ngIf="!cargando && experiencia">
 
       <!-- Elementos de la zona superior: controles y mapa -->
       <section class="zona-principal">
@@ -79,7 +80,6 @@
                     title="Finalizar experiencia">
                     <span aria-hidden="true">⏹️</span>
                 </button>
-
         </div>
 
           </div>
@@ -176,6 +176,30 @@
                 <span class="icono-registro" aria-hidden="true">📝</span>
                 <span>Nueva nota</span>
             </button>
+
+            <!-- Selector de dificultad al finalizar la experiencia -->
+                <div *ngIf="mostrarSelectorDificultad" class="selector-dificultad">
+
+                    <label for="dificultad-experiencia">
+                        ¿Qué dificultad ha tenido esta experiencia?
+                    </label>
+
+                    <select
+                        id="dificultad-experiencia"
+                        name="dificultadExperiencia"
+                        [(ngModel)]="dificultadSeleccionada"
+                        [disabled]="procesando">
+
+                        <option value="">Selecciona una dificultad</option>
+                        <option value="fácil">Fácil</option>
+                        <option value="moderada">Moderada</option>
+                        <option value="difícil">Difícil</option>
+
+                    </select>
+
+                    <p>Selecciona la dificultad y vuelve a pulsar el botón de finalizar.</p>
+
+                </div>
 
           </div>
 

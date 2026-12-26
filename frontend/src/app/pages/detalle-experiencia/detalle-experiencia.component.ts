@@ -1,7 +1,7 @@
 
 //Importamos las herramientas necesarias de Angular, servicios e interfaces
 import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   ExperienciasService,
   Experiencia
@@ -51,6 +51,7 @@ export class DetalleExperienciaComponent implements OnInit {
   //Creamos el constructor
   constructor(
     private route: ActivatedRoute,
+    private router: Router,
     private experienciasService: ExperienciasService,
     private coleccionesService: ColeccionesService
   ) { }
@@ -146,7 +147,7 @@ export class DetalleExperienciaComponent implements OnInit {
       });
   }
 
-
+  /*
   //Creamos el método para iniciar una experiencia 
   iniciarExperiencia(): void {
 
@@ -199,7 +200,67 @@ export class DetalleExperienciaComponent implements OnInit {
         }
       });
   }
+  */
+  // Iniciamos o retomamos una experiencia
+  iniciarExperiencia(): void {
 
+    if (!this.experiencia || this.iniciando) {
+      return;
+    }
+
+    // Comprobamos que el usuario ha iniciado sesión
+    const token = localStorage.getItem('huella_token');
+
+    if (!token) {
+      this.mensajeInicio = 'Inicia sesión para comenzar esta experiencia.';
+      return;
+    }
+
+    // Si está en curso o pausada, accedemos directamente
+    if (
+      this.experiencia.estado === 'en_curso' ||
+      this.experiencia.estado === 'pausada'
+    ) {
+      this.router.navigate([
+        '/experiencia-en-curso',
+        this.experiencia.id
+      ]);
+      return;
+    }
+
+    /*// No permitimos iniciar una experiencia ya realizada
+    if (this.experiencia.estado === 'realizada') {
+      this.mensajeInicio = 'Esta experiencia ya está realizada.';
+      return;
+    }*/
+
+    this.iniciando = true;
+    this.mensajeInicio = '';
+    // Iniciamos la experiencia en el backend
+    this.experienciasService.iniciarExperiencia(this.experiencia.id)
+      .subscribe({
+        next: (respuesta) => {
+          this.iniciando = false;
+          this.experiencia = respuesta.experiencia;
+          this.router.navigate([
+            '/experiencia-en-curso',
+            this.experiencia.id
+          ]);
+        },
+        error: (error) => {
+          this.iniciando = false;
+          console.error('Error al iniciar la experiencia:', error);
+
+          if (error.status === 401 || error.status === 403) {
+            this.mensajeInicio = 'No tienes permiso para iniciar esta experiencia.';
+          } else if (error.status === 409) {
+            this.mensajeInicio = 'Esta experiencia ya está en curso.';
+          } else {
+            this.mensajeInicio = 'No se ha podido iniciar la experiencia.';
+          }
+        }
+      });
+  }
 
   //Abrimos el selector para cargar las colecciones del usuario
   abrirSelectorColeccion(): void {
@@ -300,6 +361,7 @@ export class DetalleExperienciaComponent implements OnInit {
         next: (respuesta) => {
           this.experiencia = respuesta.experiencia;
           this.yaEstaGuardada = respuesta.experiencia.guardada === true;
+          this.yaEstaPlanificada = respuesta.experiencia.planificada === true;
           this.cargando = false;
           //Recuperamos las notas guardadas de esta experiencia
           this.experienciasService.obtenerNotas(id).subscribe({

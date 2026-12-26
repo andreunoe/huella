@@ -33,6 +33,12 @@ export interface PuntoGPS {
   fecha_registro: string;
 }
 
+// INTERFAZ PUNTO GPS
+export interface PuntoGPS {
+  latitud: string | number;
+  longitud: string | number;
+  fecha_registro: string;
+}
 
 // INTERFAZ EXPERIENCIA
 // Define la estructura de una experiencia obtenida de PostgreSQL.
@@ -52,13 +58,21 @@ export interface Experiencia {
   fecha_inicio: string | null; //Fecha y hora en que comenzó la experiencia
   fecha_fin: string | null;    //Fecha y hora en que terminó la experiencia
   tiempo_acumulado_segundos: number;
+  dificultad: string | null;
+  distancia: number | null;
+  puntos_gps?: PuntoGPS[];
   fecha_reanudacion: string | null;
   fecha_pausa: string | null;
   fecha_creacion: string;           //Fecha de creación del registro
   usuario_nombre: string;           //Nombre del usuario propietario
   fotos: Foto[];                    //Array con las fots asociadas
   guardada?: boolean;
+  planificada?: boolean;
+  realizada?: boolean;
+  en_curso?: boolean;
+  etiqueta?: 'guardada' | 'planificada' | 'en_curso' | 'realizada' | null;
   fecha_prevista?: string | null;   //Fecha prevista para realizar la experiencia
+  total_realizaciones?: number;
 }
 
 
@@ -66,6 +80,14 @@ export interface Experiencia {
 export interface RespuestaExperiencias {
   total: number;                    //Número total de experiencias
   experiencias: Experiencia[];     //Lista de experiencias recibidas
+}
+
+//Estadísticas de tiempo y distancia del usuario
+export interface EstadisticasTiempoDistancia {
+  tiempo_total_segundos: number;
+  tiempo_medio_segundos: number;
+  distancia_total: number;
+  distancia_media: number | null;
 }
 
 
@@ -102,6 +124,25 @@ export class ExperienciasService {
 
     return this.http.get<{ experiencia: Experiencia }>(
       `${this.apiUrl}/${id}`,
+      {
+        headers: token
+          ? { Authorization: `Bearer ${token}` }
+          : {}
+      }
+    );
+  }
+  // MÉTODO PARA OBTENER ÚNICAMENTE LAS EXPERIENCIAS PÚBLICAS destinadas a la página Explorar.
+  /*obtenerExperienciasPublicas(): Observable<RespuestaExperiencias> {
+    return this.http.get<RespuestaExperiencias>(
+      `${this.apiUrl}/explorar`
+    );
+  }*/
+  // Obtenemos las experiencias públicas y, si existe, identificamos al usuario.
+  obtenerExperienciasPublicas(): Observable<RespuestaExperiencias> {
+    const token = localStorage.getItem('huella_token');
+
+    return this.http.get<RespuestaExperiencias>(
+      `${this.apiUrl}/explorar`,
       {
         headers: token
           ? { Authorization: `Bearer ${token}` }
@@ -243,7 +284,7 @@ export class ExperienciasService {
 
 
   //Finalizamos una experiencia 
-  finalizarExperiencia(
+  /*finalizarExperiencia(
     experienciaId: number
   ): Observable<{ mensaje: string; experiencia: Experiencia }> {
 
@@ -253,6 +294,25 @@ export class ExperienciasService {
     return this.http.post<{ mensaje: string; experiencia: Experiencia }>(
       `${this.apiUrl}/${experienciaId}/finalizar`,
       {},
+      {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
+    );
+  }*/
+  finalizarExperiencia(
+    experienciaId: number,
+    dificultad: string
+  ): Observable<{ mensaje: string; experiencia: Experiencia }> {
+
+    // Recuperar el token del usuario autenticado
+    const token = localStorage.getItem('huella_token');
+
+    // Enviar la petición POST al backend para finalizar
+    return this.http.post<{ mensaje: string; experiencia: Experiencia }>(
+      `${this.apiUrl}/${experienciaId}/finalizar`,
+      { dificultad },
       {
         headers: {
           Authorization: `Bearer ${token}`
@@ -410,7 +470,7 @@ export class ExperienciasService {
     };
 
     return this.http.delete(
-      `${this.apiUrl}/experiencias/${id}`,
+      `${this.apiUrl}/${id}`,
       { headers }
     );
   }
@@ -472,6 +532,21 @@ export class ExperienciasService {
     return this.http.put(
       `${this.apiUrl}/${experienciaId}`,
       datos,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
+    );
+  }
+
+  // Obtenemos las estadísticas de tiempo y distancia del usuario
+  obtenerEstadisticasTiempoDistancia(): Observable<EstadisticasTiempoDistancia> {
+
+    const token = localStorage.getItem('huella_token');
+
+    return this.http.get<EstadisticasTiempoDistancia>(
+      `${this.apiUrl}/estadisticas`,
       {
         headers: {
           Authorization: `Bearer ${token}`

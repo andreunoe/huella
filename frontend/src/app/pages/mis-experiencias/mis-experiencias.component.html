@@ -156,13 +156,22 @@
           <span class="categoria" *ngIf="experiencia.categoria">{{ experiencia.categoria }}</span>
 
           <h2>{{ experiencia.titulo }}</h2>
+          <p>Estado: {{ experiencia.estado }}</p>
 
           <p class="descripcion">{{ experiencia.descripcion || 'Sin descripción.' }}</p>
           <p class="ubicacion" *ngIf="experiencia.ubicacion">{{ experiencia.ubicacion }}</p>
 
           <div class="pie-tarjeta">
             <span>{{ experiencia.visibilidad === 'publica' ? 'Pública' : 'Privada' }}</span>
-            <a [routerLink]="['/experiencia', experiencia.id]">Ver experiencia →</a>
+            <a [routerLink]="['/experiencia', experiencia.id]">Ver experiencia</a>
+          
+
+            <a
+                *ngIf="experiencia.estado === 'en_curso' || experiencia.estado === 'pausada'"
+                [routerLink]="['/experiencia-en-curso', experiencia.id]"
+            >
+                Retomar experiencia
+            </a>
           </div>
 
           <button

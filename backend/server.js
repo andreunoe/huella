@@ -7,7 +7,8 @@ const cors = require('cors');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const verificarToken = require('./middleware/auth');
-const verificarTokenOpcional = require('./middleware/authOpcional');
+const verificarTokenOpcional = verificarToken.verificarTokenOpcional;
+//const verificarTokenOpcional = require('./middleware/authOpcional');
 const verificarRol = require('./middleware/verificarRol');
 const verificarPropietario = require('./middleware/verificarPropietario');
 const subirImagen = require('./config/multer');
@@ -137,6 +138,142 @@ app.get(
   }
 );
 
+// Obtener únicamente las experiencias públicas para la página Explorar
+app.get(
+  '/api/experiencias/explorar',
+  verificarTokenOpcional,
+  async (req, res) => {
+    try {
+      const consulta = `
+  SELECT
+    e.id,
+    e.usuario_id,
+    e.titulo,
+    e.descripcion,
+    e.ubicacion,
+    e.categoria,
+    e.visibilidad,
+    e.latitud,
+    e.longitud,
+    e.estado,
+
+    EXISTS (
+      SELECT 1
+      FROM public.experiencias_guardadas eg
+      WHERE eg.experiencia_id = e.id
+        AND eg.usuario_id = $1
+    ) AS guardada,
+
+    EXISTS (
+      SELECT 1
+      FROM public.experiencias_planificadas ep
+      WHERE ep.experiencia_id = e.id
+        AND ep.usuario_id = $1
+    ) AS planificada,
+
+    EXISTS (
+      SELECT 1
+      FROM public.experiencias copia
+      WHERE copia.experiencia_origen_id = e.id
+        AND copia.usuario_id = $1
+        AND copia.estado = 'realizada'
+    ) AS realizada,
+
+    EXISTS (
+      SELECT 1
+      FROM public.experiencias copia
+      WHERE copia.experiencia_origen_id = e.id
+        AND copia.usuario_id = $1
+        AND copia.estado IN ('en_curso', 'pausada')
+    ) AS en_curso,
+
+    CASE
+  WHEN (
+    e.usuario_id = $1
+    AND e.estado = 'realizada'
+  ) OR EXISTS (
+    SELECT 1
+    FROM public.experiencias copia
+    WHERE copia.experiencia_origen_id = e.id
+      AND copia.usuario_id = $1
+      AND copia.estado = 'realizada'
+  ) THEN 'realizada'
+
+  WHEN EXISTS (
+    SELECT 1
+    FROM public.experiencias copia
+    WHERE copia.experiencia_origen_id = e.id
+      AND copia.usuario_id = $1
+      AND copia.estado IN ('en_curso', 'pausada')
+  ) THEN 'en_curso'
+
+  WHEN EXISTS (
+    SELECT 1
+    FROM public.experiencias_planificadas ep
+    WHERE ep.experiencia_id = e.id
+      AND ep.usuario_id = $1
+  ) THEN 'planificada'
+
+  WHEN EXISTS (
+    SELECT 1
+    FROM public.experiencias_guardadas eg
+    WHERE eg.experiencia_id = e.id
+      AND eg.usuario_id = $1
+  ) THEN 'guardada'
+
+  ELSE NULL
+END AS etiqueta,
+
+    e.fecha_experiencia,
+    e.fecha_creacion,
+    u.nombre AS usuario_nombre,
+
+    COALESCE(
+      (
+        SELECT json_agg(
+          json_build_object(
+            'id', f.id,
+            'url', f.url,
+            'descripcion', f.descripcion,
+            'fecha_creacion', f.fecha_creacion,
+            'es_portada', f.es_portada
+          )
+          ORDER BY f.es_portada DESC, f.fecha_creacion
+        )
+        FROM fotos f
+        WHERE f.experiencia_id = e.id
+      ),
+      '[]'::json
+    ) AS fotos
+
+  FROM experiencias e
+  INNER JOIN usuarios u ON e.usuario_id = u.id
+  WHERE e.visibilidad = 'publica'
+  ORDER BY e.fecha_creacion DESC;
+`;
+
+      //const resultado = await pool.query(consulta);
+      const usuarioId = req.usuario ? req.usuario.id : null;
+      console.log('EJECUTANDO ENDPOINT EXPLORAR CON ETIQUETAS');
+console.log('USUARIO ID:', usuarioId);
+console.log('SQL CONTIENE ETIQUETA:', consulta.includes('AS etiqueta'));
+      const resultado = await pool.query(consulta, [usuarioId]);
+
+      return res.json({
+        total: resultado.rowCount,
+        experiencias: resultado.rows
+      });
+
+    } catch (error) {
+      console.error('Error al obtener experiencias para Explorar:', error.message);
+
+      return res.status(500).json({
+        mensaje: 'Error al obtener las experiencias públicas'
+      });
+    }
+  }
+);
+
 // Obtener únicamente las experiencias creadas por el usuario autenticado
 app.get(
   '/api/experiencias/mis-experiencias',
@@ -198,6 +335,58 @@ app.get(
 
       return res.status(500).json({
         mensaje: 'Error al obtener tus experiencias'
+      });
+    }
+  }
+);
+
+// Obtener estadísticas de tiempo y distancia del usuario autenticado
+app.get(
+  '/api/experiencias/estadisticas',
+  verificarToken,
+  async (req, res) => {
+    try {
+
+      const consulta = `
+        SELECT
+          COALESCE(
+            SUM(tiempo_acumulado_segundos),
+            0
+          ) AS tiempo_total_segundos,
+
+          COALESCE(
+            AVG(tiempo_acumulado_segundos),
+            0
+          ) AS tiempo_medio_segundos,
+
+          COALESCE(
+            SUM(distancia),
+            0
+          ) AS distancia_total,
+
+          AVG(distancia) AS distancia_media
+
+        FROM public.experiencias
+
+        WHERE usuario_id = $1
+          AND estado = 'realizada';
+      `;
+
+      const resultado = await pool.query(consulta, [
+        req.usuario.id
+      ]);
+
+      return res.json(resultado.rows[0]);
+
+    } catch (error) {
+
+      console.error(
+        'Error al obtener las estadísticas:',
+        error.message
+      );
+
+      return res.status(500).json({
+        mensaje: 'Error al obtener las estadísticas.'
       });
     }
   }
@@ -815,6 +1004,31 @@ app.get(
           e.fecha_inicio,
           e.fecha_fin,
           e.fecha_creacion,
+          e.tiempo_acumulado_segundos,
+          e.dificultad,
+          e.distancia,
+          (
+            SELECT COALESCE(
+                json_agg(
+                    json_build_object(
+                        'latitud', rg.latitud,
+                        'longitud', rg.longitud,
+                        'fecha_registro', rg.fecha_registro
+                    )
+                    ORDER BY rg.fecha_registro ASC
+                ),
+                '[]'::json
+            )
+            FROM public.registros_experiencia rg
+            WHERE rg.experiencia_id = e.id
+                AND rg.tipo = 'gps'
+            ) AS puntos_gps,
+            (
+            SELECT COUNT(*)
+                FROM public.experiencias copia
+                WHERE copia.experiencia_origen_id = e.id
+                    AND copia.estado = 'realizada'
+            ) AS total_realizaciones,
           -- Comprobar si el usuario autenticado ya ha guardado esta experiencia
           EXISTS (
             SELECT 1
@@ -822,6 +1036,12 @@ app.get(
             WHERE eg.experiencia_id = e.id
                 AND eg.usuario_id = $2
           ) AS guardada,
+          EXISTS (
+            SELECT 1
+            FROM public.experiencias_planificadas ep
+            WHERE ep.experiencia_id = e.id
+                AND ep.usuario_id = $2
+          ) AS planificada,
           u.nombre AS usuario_nombre,
           COALESCE(
             (
@@ -1295,87 +1515,6 @@ app.post(
         });
       }
 
-      // Cambiar el estado y registrar la fecha y hora de inicio.
-      const resultado = await pool.query(
-        `UPDATE experiencias
-         SET estado = 'en_curso',
-             fecha_inicio = CURRENT_TIMESTAMP,
-             fecha_fin = NULL
-         WHERE id = $1
-         RETURNING *`,
-        [experienciaId]
-      );
-
-      // Devolver la experiencia iniciada.
-      return res.status(200).json({
-        mensaje: 'La experiencia se ha iniciado correctamente.',
-        experiencia: resultado.rows[0]
-      });
-
-    } catch (error) {
-      console.error('Error al iniciar experiencia:', error.message);
-
-      return res.status(500).json({
-        mensaje: 'No se ha podido iniciar la experiencia.'
-      });
-    }
-  }
-);*/
-
-// Iniciar una experiencia (requiere autenticación y ser propietario)
-app.post(
-  '/api/experiencias/:id/iniciar',
-  verificarToken,
-  verificarPropietario,
-  async (req, res) => {
-    try {
-      // Obtener el identificador de la experiencia desde la URL.
-      const experienciaId = Number(req.params.id);
-
-      // Comprobar que el identificador es válido.
-      if (!Number.isInteger(experienciaId) || experienciaId <= 0) {
-        return res.status(400).json({
-          mensaje: 'El identificador de la experiencia no es válido.'
-        });
-      }
-
-      // Comprobar el estado actual de la experiencia.
-      const consulta = await pool.query(
-        `SELECT id, estado
-         FROM experiencias
-         WHERE id = $1`,
-        [experienciaId]
-      );
-
-      if (consulta.rowCount === 0) {
-        return res.status(404).json({
-          mensaje: 'La experiencia no existe.'
-        });
-      }
-
-      const estadoActual = consulta.rows[0].estado;
-
-      // No permitir iniciar una experiencia que ya está en curso.
-      if (estadoActual === 'en_curso') {
-        return res.status(409).json({
-          mensaje: 'Esta experiencia ya está en curso.'
-        });
-      }
-
-      // No permitir volver a iniciar una experiencia finalizada.
-      if (estadoActual === 'realizada') {
-        return res.status(400).json({
-          mensaje: 'Esta experiencia ya ha sido realizada.'
-        });
-      }
-
-      // Solo se pueden iniciar experiencias guardadas o planificadas.
-      if (!['guardada', 'planificada'].includes(estadoActual)) {
-        return res.status(400).json({
-          mensaje: 'El estado actual de la experiencia no permite iniciarla.'
-        });
-      }
-
       // Iniciar la experiencia y preparar el contador.
       const resultado = await pool.query(
         `UPDATE experiencias
@@ -1404,7 +1543,205 @@ app.post(
       });
     }
   }
+);*/
+
+// Iniciar una experiencia propia o crear una copia de una experiencia pública ajena
+app.post(
+  '/api/experiencias/:id/iniciar',
+  verificarToken,
+  async (req, res) => {
+    const cliente = await pool.connect();
+
+    try {
+      const experienciaId = Number(req.params.id);
+      const usuarioId = req.usuario.id;
+
+      if (!Number.isInteger(experienciaId) || experienciaId <= 0) {
+        return res.status(400).json({
+          mensaje: 'El identificador de la experiencia no es válido.'
+        });
+      }
+
+      await cliente.query('BEGIN');
+
+      // Obtener la experiencia original.
+      const consulta = await cliente.query(
+        `SELECT *
+         FROM public.experiencias
+         WHERE id = $1
+         FOR UPDATE`,
+        [experienciaId]
+      );
+
+      if (consulta.rowCount === 0) {
+        await cliente.query('ROLLBACK');
+        return res.status(404).json({
+          mensaje: 'La experiencia no existe.'
+        });
+      }
+
+      const experiencia = consulta.rows[0];
+      let experienciaPropiaId = experienciaId;
+
+      // Si pertenece a otro usuario, crear una copia propia.
+      if (experiencia.usuario_id !== usuarioId) {
+
+        if (experiencia.visibilidad !== 'publica') {
+          await cliente.query('ROLLBACK');
+          return res.status(404).json({
+            mensaje: 'La experiencia no está disponible.'
+          });
+        }
+
+        // Evitar iniciar una experiencia que ya se ha realizado.
+        if (experiencia.estado === 'realizada') {
+          await cliente.query('ROLLBACK');
+          return res.status(400).json({
+            mensaje: 'Esta experiencia ya ha sido realizada por su autor.'
+          });
+        }
+
+        // Crear la copia vinculada a la experiencia original.
+        const copia = await cliente.query(
+          `INSERT INTO public.experiencias (
+            usuario_id,
+            titulo,
+            descripcion,
+            ubicacion,
+            latitud,
+            longitud,
+            estado,
+            fecha_experiencia,
+            fecha_creacion,
+            categoria,
+            visibilidad,
+            fecha_inicio,
+            fecha_fin,
+            tiempo_acumulado_segundos,
+            fecha_reanudacion,
+            fecha_pausa,
+            experiencia_origen_id,
+            dificultad,
+            distancia
+          )
+          VALUES (
+            $1, $2, $3, $4, $5, $6,
+            'en_curso',
+            $7,
+            CURRENT_TIMESTAMP,
+            $8,
+            'privada',
+            CURRENT_TIMESTAMP,
+            NULL,
+            0,
+            CURRENT_TIMESTAMP,
+            NULL,
+            $9,
+            NULL,
+            NULL
+          )
+          RETURNING *`,
+          [
+            usuarioId,
+            experiencia.titulo,
+            experiencia.descripcion,
+            experiencia.ubicacion,
+            experiencia.latitud,
+            experiencia.longitud,
+            experiencia.fecha_experiencia,
+            experiencia.categoria,
+            experiencia.id
+          ]
+        );
+
+        experienciaPropiaId = copia.rows[0].id;
+
+        // Copiar las fotografías de la experiencia original.
+        await cliente.query(
+          `INSERT INTO public.fotos (
+            experiencia_id,
+            url,
+            descripcion,
+            fecha_creacion,
+            es_portada
+          )
+          SELECT
+            $1,
+            url,
+            descripcion,
+            fecha_creacion,
+            es_portada
+          FROM public.fotos
+          WHERE experiencia_id = $2`,
+          [experienciaPropiaId, experiencia.id]
+        );
+
+      } else {
+        // Si es propia, mantener las comprobaciones actuales.
+        if (experiencia.estado === 'en_curso') {
+          await cliente.query('ROLLBACK');
+          return res.status(409).json({
+            mensaje: 'Esta experiencia ya está en curso.'
+          });
+        }
+
+        if (experiencia.estado === 'realizada') {
+          await cliente.query('ROLLBACK');
+          return res.status(400).json({
+            mensaje: 'Esta experiencia ya ha sido realizada.'
+          });
+        }
+
+        if (!['guardada', 'planificada'].includes(experiencia.estado)) {
+          await cliente.query('ROLLBACK');
+          return res.status(400).json({
+            mensaje: 'El estado actual de la experiencia no permite iniciarla.'
+          });
+        }
+
+        await cliente.query(
+          `UPDATE public.experiencias
+           SET estado = 'en_curso',
+               fecha_inicio = CURRENT_TIMESTAMP,
+               fecha_reanudacion = CURRENT_TIMESTAMP,
+               fecha_fin = NULL,
+               fecha_pausa = NULL,
+               tiempo_acumulado_segundos = 0
+           WHERE id = $1`,
+          [experienciaPropiaId]
+        );
+      }
+
+      await cliente.query('COMMIT');
+
+      // Devolver el identificador de la experiencia que se debe seguir.
+      const resultado = await pool.query(
+        `SELECT *
+         FROM public.experiencias
+         WHERE id = $1`,
+        [experienciaPropiaId]
+      );
+
+      return res.status(200).json({
+        mensaje: 'La experiencia se ha iniciado correctamente.',
+        experiencia: resultado.rows[0]
+      });
+
+    } catch (error) {
+      await cliente.query('ROLLBACK');
+
+      console.error('Error al iniciar experiencia:', error.message);
+
+      return res.status(500).json({
+        mensaje: 'No se ha podido iniciar la experiencia.'
+      });
+
+    } finally {
+      cliente.release();
+    }
+  }
 );
+
 
  // Pausar una experiencia (requiere autenticación y ser propietario)
 app.post(
@@ -1543,7 +1880,7 @@ app.post(
   }
 );
 
- // Finalizar una experiencia (requiere autenticación y ser propietario)
+/*// Finalizar una experiencia (requiere autenticación y ser propietario)
 app.post(
   '/api/experiencias/:id/finalizar',
   verificarToken,
@@ -1615,6 +1952,161 @@ app.post(
 
     } catch (error) {
       console.error('Error al finalizar experiencia:', error.message);
+
+      return res.status(500).json({
+        mensaje: 'No se ha podido finalizar la experiencia.'
+      });
+    }
+  }
+);*/
+// Finalizar una experiencia y guardar su distancia recorrida
+app.post(
+  '/api/experiencias/:id/finalizar',
+  verificarToken,
+  verificarPropietario,
+  async (req, res) => {
+    try {
+      const experienciaId = Number(req.params.id);
+
+      if (!Number.isInteger(experienciaId) || experienciaId <= 0) {
+        return res.status(400).json({
+          mensaje: 'El identificador de la experiencia no es válido.'
+        });
+      }
+
+      // Recuperar y validar la dificultad seleccionada
+      const dificultad = req.body.dificultad;
+      const dificultadesPermitidas = ['fácil', 'moderada', 'difícil'];
+
+      if (!dificultadesPermitidas.includes(dificultad)) {
+        return res.status(400).json({
+            mensaje: 'La dificultad seleccionada no es válida.'
+        });
+      }
+
+      const consulta = await pool.query(
+        `SELECT id, estado
+         FROM public.experiencias
+         WHERE id = $1`,
+        [experienciaId]
+      );
+
+      if (consulta.rowCount === 0) {
+        return res.status(404).json({
+          mensaje: 'La experiencia no existe.'
+        });
+      }
+
+      const estadoActual = consulta.rows[0].estado;
+
+      if (!['en_curso', 'pausada'].includes(estadoActual)) {
+        return res.status(400).json({
+          mensaje: 'La experiencia debe estar en curso o pausada para finalizarla.'
+        });
+      }
+
+      // Recuperar los puntos GPS de esta realización
+      const consultaGPS = await pool.query(
+        `SELECT latitud, longitud
+         FROM public.registros_experiencia
+         WHERE experiencia_id = $1
+           AND tipo = 'gps'
+         ORDER BY fecha_registro ASC`,
+        [experienciaId]
+      );
+
+      const puntos = consultaGPS.rows
+        .map(punto => ({
+          latitud: Number(punto.latitud),
+          longitud: Number(punto.longitud)
+        }))
+        .filter(punto =>
+          Number.isFinite(punto.latitud) &&
+          Number.isFinite(punto.longitud)
+        );
+
+      // Calcular la distancia entre dos coordenadas mediante Haversine
+      const calcularDistancia = (punto1, punto2) => {
+        const radioTierra = 6371.0088;
+
+        const gradosARadianes = grados =>
+          grados * Math.PI / 180;
+
+        const diferenciaLatitud = gradosARadianes(
+          punto2.latitud - punto1.latitud
+        );
+
+        const diferenciaLongitud = gradosARadianes(
+          punto2.longitud - punto1.longitud
+        );
+
+        const a =
+          Math.sin(diferenciaLatitud / 2) ** 2 +
+          Math.cos(gradosARadianes(punto1.latitud)) *
+          Math.cos(gradosARadianes(punto2.latitud)) *
+          Math.sin(diferenciaLongitud / 2) ** 2;
+
+        const c = 2 * Math.atan2(
+          Math.sqrt(a),
+          Math.sqrt(1 - a)
+        );
+
+        return radioTierra * c;
+      };
+
+      // Sumar las distancias entre posiciones GPS consecutivas
+      let distanciaTotal = 0;
+
+      if (puntos.length >= 2) {
+        for (let i = 1; i < puntos.length; i++) {
+          distanciaTotal += calcularDistancia(
+            puntos[i - 1],
+            puntos[i]
+          );
+        }
+      }
+
+      const distanciaFinal =
+        puntos.length >= 2
+          ? Number(distanciaTotal.toFixed(2))
+          : null;
+
+      // Finalizar la experiencia y guardar duración y distancia
+      const resultado = await pool.query(
+        `UPDATE public.experiencias
+         SET tiempo_acumulado_segundos =
+               tiempo_acumulado_segundos +
+               CASE
+                 WHEN estado = 'en_curso' THEN
+                   GREATEST(
+                     0,
+                     FLOOR(EXTRACT(
+                       EPOCH FROM (
+                         CURRENT_TIMESTAMP -
+                         COALESCE(fecha_reanudacion, fecha_inicio)
+                       )
+                     ))::INTEGER
+                   )
+                 ELSE 0
+               END,
+             distancia = $2,
+             dificultad = $3,
+             estado = 'realizada',
+             fecha_fin = CURRENT_TIMESTAMP,
+             fecha_experiencia = CURRENT_TIMESTAMP,
+             fecha_reanudacion = NULL
+         WHERE id = $1
+         RETURNING *`,
+        [experienciaId, distanciaFinal, dificultad]
+      );
+
+      return res.status(200).json({
+        mensaje: 'La experiencia se ha finalizado correctamente.',
+        experiencia: resultado.rows[0]
+      });
+
+    } catch (error) {
+      console.error('Error al finalizar experiencia:', error);
 
       return res.status(500).json({
         mensaje: 'No se ha podido finalizar la experiencia.'
@@ -1810,6 +2302,18 @@ app.post(
           (experiencia_id, tipo, latitud, longitud)
          VALUES ($1, 'gps', $2, $3)
          RETURNING *`,
+        [experienciaId, latitud, longitud]
+      );
+
+      // Guardar la primera posición GPS como punto de partida de la experiencia.
+      // Las siguientes posiciones no modificarán las coordenadas iniciales.
+      await pool.query(
+        `UPDATE public.experiencias
+         SET latitud = $2,
+             longitud = $3
+         WHERE id = $1
+           AND latitud IS NULL
+           AND longitud IS NULL`,
         [experienciaId, latitud, longitud]
       );
 

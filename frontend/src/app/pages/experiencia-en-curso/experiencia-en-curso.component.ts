@@ -26,6 +26,10 @@ export class ExperienciaEnCursoComponent implements OnInit, OnDestroy {
   mensajeError = '';
   mensajeExito = '';
 
+  // Dificultad seleccionada para esta realización
+  dificultadSeleccionada = '';
+  mostrarSelectorDificultad = false;
+
   //Añadimos notas durante la experiencia
   contenidoNota = '';
   guardandoNota = false;
@@ -498,43 +502,7 @@ export class ExperienciaEnCursoComponent implements OnInit, OnDestroy {
     });
   }
 
-  /*//Creamos la función para finalizar una experiencia
-  finalizar(): void {
-
-    if (!this.experienciaId || this.procesando) {
-      return;
-    }
-
-    //Creamos un alert para confirmar la finalización de una experiencia
-    const confirmar = window.confirm(
-      '¿Seguro que quieres finalizar esta experiencia? Esta acción no se puede deshacer.'
-    );
-
-    if (!confirmar) {
-      return;
-    }
-
-    this.procesando = true;
-    this.mensajeError = '';
-    this.mensajeExito = '';
-    this.experienciasService.finalizarExperiencia(this.experienciaId).subscribe({
-
-      next: (respuesta) => {
-        this.experiencia = respuesta.experiencia;
-        this.actualizarTiempo();
-        this.gestionarContador();
-        this.mensajeExito = respuesta.mensaje;
-        this.procesando = false;
-      },
-
-      error: (error) => { //Mensajes de error
-        console.error('Error al finalizar:', error);
-        this.mensajeError = error.error?.mensaje || 'No se ha podido finalizar la experiencia.';
-        this.procesando = false;
-      }
-    });
-  }*/
-  // Creamos la función para finalizar una experiencia
+  /*// Creamos la función para finalizar una experiencia
   finalizar(): void {
 
     if (!this.experienciaId || this.procesando) {
@@ -570,6 +538,52 @@ export class ExperienciaEnCursoComponent implements OnInit, OnDestroy {
         this.mensajeError = error.error?.mensaje || 'No se ha podido finalizar la experiencia.';
         this.procesando = false;
       }  
+    });
+  }*/
+  finalizar(): void {
+
+    if (!this.experienciaId || this.procesando) {
+      return;
+    }
+
+    // Comprobar que se ha seleccionado una dificultad
+    if (!this.dificultadSeleccionada) {
+      this.mensajeError = 'Selecciona la dificultad de la experiencia antes de finalizarla.';
+      this.mostrarSelectorDificultad = true;
+      return;
+    }
+
+    const confirmar = window.confirm(
+      '¿Seguro que quieres finalizar esta experiencia? Esta acción no se puede deshacer.'
+    );
+
+    if (!confirmar) {
+      return;
+    }
+
+    this.procesando = true;
+    this.mensajeError = '';
+    this.mensajeExito = '';
+    this.experienciasService.finalizarExperiencia(
+      this.experienciaId,
+      this.dificultadSeleccionada
+    ).subscribe({
+
+      next: (respuesta) => {
+        this.experiencia = respuesta.experiencia;
+        this.actualizarTiempo();
+        this.gestionarContador();
+        this.detenerSeguimientoGPS();
+        this.mensajeExito = respuesta.mensaje;
+        this.mostrarSelectorDificultad = false;
+        this.procesando = false;
+      },
+
+      error: (error) => {
+        console.error('Error al finalizar:', error);
+        this.mensajeError = error.error?.mensaje || 'No se ha podido finalizar la experiencia.';
+        this.procesando = false;
+      }
     });
   }
 

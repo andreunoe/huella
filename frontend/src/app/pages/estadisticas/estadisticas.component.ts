@@ -3,7 +3,8 @@ import { Component, OnInit } from '@angular/core';
 import { forkJoin } from 'rxjs';
 import {
   ExperienciasService,
-  Experiencia
+  Experiencia,
+  EstadisticasTiempoDistancia
 } from '../../services/experiencias.service';
 
 //Definimos las interfaces
@@ -65,7 +66,8 @@ export class EstadisticasComponent implements OnInit {
     forkJoin({
       propias: this.experienciasService.obtenerMisExperiencias(),
       guardadas: this.experienciasService.obtenerExperienciasGuardadas(),
-      planificadas: this.experienciasService.obtenerExperienciasPlanificadas()
+      planificadas: this.experienciasService.obtenerExperienciasPlanificadas(),
+      estadisticas: this.experienciasService.obtenerEstadisticasTiempoDistancia()
     }).subscribe({
       next: (respuesta: any) => {
 
@@ -102,6 +104,27 @@ export class EstadisticasComponent implements OnInit {
 
         //Experiencias realizadas al mes
         this.calcularExperienciasPorMes(realizadas);
+
+        //Estadísticas de tiempo y distancia
+        const estadisticas: EstadisticasTiempoDistancia = respuesta.estadisticas;
+
+        //Convertimos los segundos a horas y redondeamos a dos decimales
+        this.tiempoTotal = Number(
+          (Number(estadisticas.tiempo_total_segundos) / 3600).toFixed(2)
+        );
+
+        this.tiempoMedio = Number(
+          (Number(estadisticas.tiempo_medio_segundos) / 3600).toFixed(2)
+        );
+
+        //Las distancias se expresan en kilómetros
+        this.distanciaTotal = Number(
+          Number(estadisticas.distancia_total).toFixed(2)
+        );
+
+        this.distanciaMedia = estadisticas.distancia_media === null
+          ? null
+          : Number(Number(estadisticas.distancia_media).toFixed(2));
 
         this.cargando = false;
       },
@@ -178,6 +201,16 @@ export class EstadisticasComponent implements OnInit {
         porcentaje: 0
       });
     }
+
+    console.log('Experiencias recibidas para la gráfica:', experiencias);
+console.log(
+  'Fechas de realización:',
+  experiencias.map(e => ({
+    id: e.id,
+    estado: e.estado,
+    fecha_experiencia: e.fecha_experiencia
+  }))
+);
 
     //Contamos las experiencias según su fecha de realización
     experiencias.forEach(experiencia => {

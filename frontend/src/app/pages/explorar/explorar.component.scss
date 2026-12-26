@@ -1,0 +1,635 @@
+
+:host {
+  display: block;
+  min-height: 100vh;
+  background: #f7f8f5;
+}
+
+.app-container {
+  min-height: 100vh;
+  color: #263b32;
+}
+
+.explorar-page {
+  padding-bottom: 40px;
+}
+
+/* CABECERA */
+
+.explorar-hero {
+  min-height: 300px;
+  display: flex;
+  align-items: center;
+  padding: 45px 8%;
+  background:
+    linear-gradient(90deg, rgba(20, 45, 34, 0.82), rgba(20, 45, 34, 0.25)),
+    url('/assets/hero_explorar.jpg') center 50% / cover no-repeat,
+    #617b65;
+}
+
+.hero-overlay {
+  max-width: 650px;
+  color: white;
+}
+
+.hero-eyebrow,
+.seccion-eyebrow {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+
+.hero-overlay h1 {
+  font-size: clamp(30px, 4vw, 46px);
+  line-height: 1.15;
+  margin: 0 0 14px;
+}
+
+.hero-overlay p {
+  max-width: 500px;
+  font-size: 16px;
+  line-height: 1.6;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* BUSCADOR */
+
+.busqueda-section {
+  padding: 25px 8%;
+  background: white;
+  border-bottom: 1px solid #e8ece7;
+}
+
+.busqueda-container {
+  max-width: 1500px;
+  margin: 0 auto;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+}
+
+.buscador {
+  flex: 1;
+  max-width: 850px;
+  margin: 0 auto;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 18px;
+  border: 1px solid #dfe6df;
+  border-radius: 12px;
+  background: #f8faf7;
+}
+
+.search-icon {
+  font-size: 27px;
+  color: #66836c;
+}
+
+.buscador input {
+  flex: 1;
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #263b32;
+  font-size: 14px;
+}
+
+.buscador input::placeholder {
+  color: #8b978e;
+}
+
+.boton-filtros-movil {
+  display: none;
+}
+
+/* CONTENIDO Y FILTROS */
+
+.explorar-contenido {
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 35px 5%;
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 35px;
+  align-items: start;
+}
+
+.filtros-panel {
+  background: #304b3a;
+  border: 1px solid #304b3a;
+  border-radius: 16px;
+  padding: 24px 20px;
+  position: sticky;
+  top: 20px;
+  color: #ffffff;
+}
+
+.filtros-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.filtros-header h2 {
+  font-size: 19px;
+  margin: 0;
+  color: #ffffff;
+}
+
+.limpiar-filtros {
+  border: none;
+  background: none;
+  color: #c5d9c6;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.filtro-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: 21px;
+}
+
+.filtro-grupo label {
+  font-size: 13px;
+  font-weight: 650;
+  color: #e2ece2;
+}
+
+.filtro-grupo select,
+.filtro-grupo input {
+  width: 100%;
+  min-width: 0;
+  height: 43px;
+  padding: 0 11px;
+  border: 1px solid #607b66;
+  border-radius: 8px;
+  background: #f8faf7;
+  color: #304b3a;
+  font-size: 12px;
+  outline-color: #b7d1b9;
+}
+
+.boton-aplicar-filtros {
+  width: 100%;
+  height: 45px;
+  border: 1px solid #d4e3d3;
+  border-radius: 9px;
+  background: #e1ecdf;
+  color: #304b3a;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.boton-aplicar-filtros:hover {
+  background: #202923;
+  color: #e1ecdf;
+}
+
+/* RESULTADOS */
+
+.resultados-section {
+  min-width: 0;
+}
+
+.resultados-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 23px;
+}
+
+.seccion-eyebrow {
+  color: #78917b;
+  margin-bottom: 7px;
+}
+
+.resultados-header h2 {
+  font-size: 25px;
+  margin: 0 0 7px;
+  color: #293d32;
+}
+
+.resultados-header p {
+  margin: 0;
+  font-size: 13px;
+  color: #7a887e;
+}
+
+.resultados-total {
+  white-space: nowrap;
+  font-size: 12px;
+  color: #64786a;
+  background: #eaf0e9;
+  padding: 9px 13px;
+  border-radius: 20px;
+}
+
+/* MAPA COLECTIVO */
+.mapa-colectivo {
+  width: 100%;
+  min-height: 0;
+  margin-bottom: 30px;
+  border: 1px solid #dfe8dc;
+  border-radius: 15px;
+  overflow: hidden;
+  display: block;
+  text-align: left;
+  background: #e6eee2;
+  box-sizing: border-box;
+}
+
+
+.mapa-mensaje {
+  max-width: 400px;
+  padding: 25px;
+}
+
+.mapa-icono {
+  font-size: 35px;
+  color: #62816a;
+}
+
+.mapa-mensaje h3 {
+  margin: 10px 0;
+  font-size: 19px;
+  color: #405c47;
+}
+
+.mapa-mensaje p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #728477;
+}
+
+/* TARJETAS */
+
+.experiencias-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.experiencia-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #e7ece6;
+  border-radius: 14px;
+  background: white;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.experiencia-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 9px 25px rgba(37, 61, 43, 0.09);
+}
+
+.experiencia-imagen {
+  height: 190px;
+  position: relative;
+  overflow: hidden;
+  background: #e5ece3;
+}
+
+.experiencia-imagen img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  transition: transform 0.3s;
+}
+
+.experiencia-card:hover .experiencia-imagen img {
+  transform: scale(1.04);
+}
+
+.imagen-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #829987;
+  font-size: 45px;
+}
+
+.categoria-etiqueta {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  padding: 7px 11px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #47634d;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+/* ETIQUETAS PERSONALES DE EXPERIENCIAS */
+
+.estado-etiqueta {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 7px 11px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+/* Experiencia guardada */
+.estado-guardada {
+  background: #e8eef5;
+  color: #49627c;
+}
+
+/* Experiencia planificada */
+.estado-planificada {
+  background: #f5edda;
+  color: #8a6b27;
+}
+
+/* Experiencia en curso */
+.estado-en_curso {
+  background: #e1eee3;
+  color: #3e7048;
+}
+
+/* Experiencia realizada */
+.estado-realizada {
+  background: #e9e3f2;
+  color: #69518a;
+}
+
+.experiencia-info {
+  padding: 17px;
+}
+
+.experiencia-info h3 {
+  margin: 0 0 9px;
+  font-size: 17px;
+  color: #2e4436;
+}
+
+.experiencia-descripcion {
+  min-height: 40px;
+  margin: 0 0 15px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #7b887e;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.experiencia-meta {
+  padding-bottom: 13px;
+  border-bottom: 1px solid #edf0ec;
+  color: #718477;
+  font-size: 11px;
+}
+
+.experiencia-autor {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 13px;
+  color: #66776b;
+  font-size: 11px;
+}
+
+.autor-avatar {
+  width: 27px;
+  height: 27px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #e7eee5;
+  color: #56715c;
+  font-weight: 700;
+}
+
+/* MENSAJES */
+
+.mensaje-error,
+.sin-resultados {
+  padding: 35px 20px;
+  border-radius: 12px;
+  background: white;
+  text-align: center;
+  color: #718477;
+}
+
+.mensaje-error {
+  color: #a64b4b;
+}
+
+.sin-resultados span {
+  font-size: 35px;
+}
+
+.sin-resultados h3 {
+  color: #405c47;
+  margin-bottom: 8px;
+}
+
+.sin-resultados p {
+  font-size: 13px;
+}
+
+/* NAVEGACIÓN MÓVIL */
+
+.mobile-bottom-nav {
+  display: none;
+}
+
+/* TABLET */
+
+@media (max-width: 1100px) {
+  .explorar-contenido {
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 22px;
+    padding-left: 3%;
+    padding-right: 3%;
+  }
+
+  .experiencias-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* MÓVIL */
+
+@media (max-width: 700px) {
+  .explorar-page {
+    padding-bottom: 85px;
+  }
+
+  .explorar-hero {
+    min-height: 230px;
+    padding: 30px 23px;
+  }
+
+  .hero-overlay h1 {
+    font-size: 30px;
+  }
+
+  .hero-overlay p {
+    font-size: 13px;
+  }
+
+  .busqueda-section {
+    padding: 17px 18px;
+  }
+
+  .busqueda-container {
+    gap: 9px;
+  }
+
+  .buscador {
+    height: 47px;
+    padding: 0 11px;
+    gap: 7px;
+  }
+
+  .buscador input {
+    font-size: 12px;
+  }
+
+  .boton-filtros-movil {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 45px;
+    padding: 0 12px;
+    border: 1px solid #dfe6df;
+    border-radius: 9px;
+    background: white;
+    color: #55705c;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .explorar-contenido {
+    display: flex;
+    flex-direction: column;
+    padding: 23px 17px;
+    gap: 20px;
+  }
+
+  .filtros-panel {
+    display: none;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    position: static;
+  }
+
+  .filtros-panel * {
+    box-sizing: border-box;
+  }
+
+  .filtros-panel.filtros-abiertos {
+    display: block;
+  }
+
+  .resultados-header {
+    align-items: flex-start;
+  }
+
+  .resultados-header h2 {
+    font-size: 20px;
+  }
+
+  .resultados-header p {
+    font-size: 12px;
+  }
+
+  .resultados-total {
+    font-size: 10px;
+    padding: 7px 9px;
+  }
+
+  .mapa-colectivo {
+    min-height: 180px;
+  }
+
+  .experiencias-grid {
+    grid-template-columns: 1fr;
+    gap: 17px;
+  }
+
+  .experiencia-imagen {
+    height: 210px;
+  }
+
+  .mobile-bottom-nav {
+    position: fixed;
+    z-index: 1000;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 65px;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    background: white;
+    border-top: 1px solid #e7ece6;
+    box-shadow: 0 -3px 12px rgba(30, 50, 35, 0.05);
+  }
+
+  .mobile-bottom-nav a {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    text-decoration: none;
+    color: #89958b;
+  }
+
+  .mobile-bottom-nav a span {
+    font-size: 21px;
+  }
+
+  .mobile-bottom-nav a small {
+    font-size: 9px;
+  }
+
+  .mobile-bottom-nav a.active {
+    color: #52745a;
+  }
+
+  .mobile-bottom-nav a.add-experience span {
+    width: 33px;
+    height: 33px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50%;
+    background: #58765e;
+    color: white;
+    font-size: 25px;
+    margin-top: -17px;
+  }
+}

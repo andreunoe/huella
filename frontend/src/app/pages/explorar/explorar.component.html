@@ -1,0 +1,243 @@
+
+<div class="app-container">
+
+  <app-header></app-header>
+
+  <main class="explorar-page">
+
+    <!-- CABECERA DE EXPLORAR -->
+    <section class="explorar-hero">
+      <div class="hero-overlay">
+        <h1>Explora nuevas experiencias</h1>
+        <p>
+          Descubre lugares, actividades e historias compartidas por
+          la comunidad Huella.
+        </p>
+      </div>
+    </section>
+
+    <!-- BUSCADOR -->
+    <section class="busqueda-section">
+      <div class="busqueda-container">
+
+        <div class="buscador">
+          <span class="search-icon">⌕</span>
+          <input
+            type="text"
+            placeholder="¿Qué te gustaría descubrir?"
+            (input)="buscarExperiencias($event)"
+          >
+        </div>
+
+        <button
+          class="boton-filtros-movil"
+          type="button"
+          (click)="mostrarFiltros = !mostrarFiltros"
+        >
+          <span>☷</span>
+          Filtros
+        </button>
+
+      </div>
+    </section>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <section class="explorar-contenido">
+
+      <!-- PANEL DE FILTROS -->
+      <aside
+        class="filtros-panel"
+        [class.filtros-abiertos]="mostrarFiltros"
+      >
+
+        <div class="filtros-header">
+          <h2>Filtros</h2>
+          <button
+            type="button"
+            class="limpiar-filtros"
+            (click)="limpiarFiltros()"
+          >
+            Limpiar
+          </button>
+        </div>
+
+        <div class="filtro-grupo">
+          <label for="filtro-categoria">Categoría</label>
+          <select
+            id="filtro-categoria"
+            [(ngModel)]="categoriaSeleccionada"
+          >
+            <option value="">Todas las categorías</option>
+            <option value="Senderismo">Senderismo</option>
+            <option value="Fotografía">Fotografía</option>
+            <option value="Fauna">Fauna</option>
+            <option value="Naturaleza">Naturaleza</option>
+            <option value="Montaña">Montaña</option>
+            <option value="Costa y agua">Costa y agua</option>
+            <option value="Acampada">Acampada</option>
+            <option value="Ciclismo">Ciclismo</option>
+            <option value="Turismo y lugares">Turismo y lugares</option>
+            <option value="Deporte">Deporte</option>
+          </select>
+        </div>
+
+        <div class="filtro-grupo">
+          <label for="filtro-ubicacion">Ubicación</label>
+          <input
+            id="filtro-ubicacion"
+            type="text"
+            placeholder="Ej. Pirineos, Teruel..."
+            [(ngModel)]="ubicacionSeleccionada"
+          >
+        </div>
+
+        <div class="filtro-grupo">
+          <label for="filtro-fecha">Publicado</label>
+          <select
+            id="filtro-fecha"
+            [(ngModel)]="fechaSeleccionada"
+          >
+            <option value="">Cualquier fecha</option>
+            <option value="7">Últimos 7 días</option>
+            <option value="30">Últimos 30 días</option>
+            <option value="90">Últimos 3 meses</option>
+          </select>
+        </div>
+
+        <button
+          type="button"
+          class="boton-aplicar-filtros"
+          (click)="aplicarFiltros()"
+        >
+          Aplicar filtros
+        </button>
+
+      </aside>
+
+      <!-- RESULTADOS -->
+      <div class="resultados-section">
+
+        <div class="resultados-header">
+          <div>
+            <span class="seccion-eyebrow">COMUNIDAD HUELLA</span>
+            <h2>Experiencias para descubrir</h2>
+            <p>Inspírate con las experiencias de otros exploradores.</p>
+          </div>
+
+          <span class="resultados-total">
+            {{ experienciasFiltradas.length }} experiencias
+          </span>
+        </div>
+
+        <!-- MAPA: SE IMPLEMENTARÁ EN LA SIGUIENTE FASE -->
+        <!--<section class="mapa-colectivo">
+          <div class="mapa-mensaje">
+            <span class="mapa-icono">⌖</span>
+            <h3>Huella Colectiva</h3>
+            <p>
+              Próximamente podrás descubrir en el mapa las experiencias
+              compartidas por la comunidad.
+            </p>
+          </div>
+        </section>-->
+        <section class="mapa-colectivo">
+            <div class="mapa-colectivo-cabecera">
+                <h3>Huella Colectiva</h3>
+                <p>Descubre los lugares donde la comunidad ha vivido sus experiencias.</p>
+            </div>
+
+            <app-mapa-huella-colectiva></app-mapa-huella-colectiva>
+        </section>
+
+        <!-- ERROR -->
+        <div class="mensaje-error" *ngIf="mensajeError">
+          {{ mensajeError }}
+        </div>
+
+        <!-- SIN RESULTADOS -->
+        <div
+          class="sin-resultados"
+          *ngIf="!mensajeError && experienciasFiltradas.length === 0"
+        >
+          <span>⌕</span>
+          <h3>No hemos encontrado experiencias</h3>
+          <p>Prueba con otros términos o modifica los filtros.</p>
+        </div>
+
+        <!-- TARJETAS DE EXPERIENCIAS -->
+        <div
+          class="experiencias-grid"
+          *ngIf="experienciasFiltradas.length > 0"
+        >
+
+          <article
+            class="experiencia-card"
+            *ngFor="let experiencia of experienciasFiltradas"
+            [routerLink]="['/experiencia', experiencia.id]"
+          >
+
+            <div class="experiencia-imagen">
+
+              <img
+                *ngIf="experiencia.fotos && experiencia.fotos.length > 0"
+                [src]="'http://localhost:3000' + experiencia.fotos[0].url"
+                [alt]="experiencia.fotos[0].descripcion || experiencia.titulo"
+              >
+
+              <div
+                class="imagen-placeholder"
+                *ngIf="!experiencia.fotos || experiencia.fotos.length === 0"
+              >
+                <span>⌖</span>
+              </div>
+
+              <span class="categoria-etiqueta">
+                {{ experiencia.categoria || 'Experiencia' }}
+              </span>
+
+              <span
+                class="estado-etiqueta"
+                *ngIf="experiencia.etiqueta"
+                [ngClass]="'estado-' + experiencia.etiqueta"
+              >
+                {{ 
+                    experiencia.etiqueta === 'realizada' ? 'Realizada' :
+                    experiencia.etiqueta === 'en_curso' ? 'En curso' :
+                    experiencia.etiqueta === 'planificada' ? 'Planificada' :
+                    experiencia.etiqueta === 'guardada' ? 'Guardada' : ''
+                }}
+              </span>
+
+            </div>
+
+            <div class="experiencia-info">
+
+              <h3>{{ experiencia.titulo }}</h3>
+
+              <p class="experiencia-descripcion">
+                {{ experiencia.descripcion || 'Descubre esta experiencia compartida por la comunidad.' }}
+              </p>
+
+              <div class="experiencia-meta">
+                <span>⌖ {{ experiencia.ubicacion || 'Ubicación no indicada' }}</span>
+              </div>
+
+              <div class="experiencia-autor">
+                <span class="autor-avatar">
+                  {{ (experiencia.usuario_nombre || 'H').charAt(0).toUpperCase() }}
+                </span>
+                <span>{{ experiencia.usuario_nombre || 'Explorador' }}</span>
+              </div>
+
+            </div>
+
+          </article>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+</div>

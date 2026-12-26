@@ -45,7 +45,7 @@ export class InicioComponent implements OnInit {
   //Creamos la función para cargar las experiencias
   cargarExperiencias(): void {
 
-    this.experienciasService.obtenerExperiencias()
+    this.experienciasService.obtenerExperienciasPublicas()
       .subscribe({
 
         next: (respuesta) => {

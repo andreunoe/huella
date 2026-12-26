@@ -15,8 +15,9 @@ import { DetalleColeccionComponent } from './pages/detalle-coleccion/detalle-col
 import { MiPerfilComponent } from './pages/mi-perfil/mi-perfil.component';
 import { EstadisticasComponent } from './pages/estadisticas/estadisticas.component';
 import { ExperienciaEnCursoComponent } from './pages/experiencia-en-curso/experiencia-en-curso.component';
+import { ExplorarComponent } from './pages/explorar/explorar.component';
 
-const routes: Routes = [
+/*const routes: Routes = [
   // Página principal de Huella
   { path: '', component: InicioComponent },
 
@@ -56,7 +57,27 @@ const routes: Routes = [
   // Pantalla de una experiencia que se está realizando
   { path: 'experiencia-en-curso/:id', component: ExperienciaEnCursoComponent },
 
+  // Página para descubrir experiencias
+  { path: 'explorar', component: ExplorarComponent },
+
   // Cualquier ruta desconocida vuelve al inicio
+  { path: '**', redirectTo: '' }
+];*/
+const routes: Routes = [
+  { path: '', component: InicioComponent, title: 'Inicio | Huella' },
+  { path: 'registro', component: RegistroComponent, title: 'Registro | Huella' },
+  { path: 'login', component: LoginComponent, title: 'Iniciar sesión | Huella' },
+  { path: 'nueva-experiencia', component: NuevaExperienciaComponent, title: 'Nueva experiencia | Huella' },
+  { path: 'experiencia/:id', component: DetalleExperienciaComponent, title: 'Detalle de experiencia | Huella' },
+  { path: 'planificadas', component: PlanificadasComponent, title: 'Planificadas | Huella' },
+  { path: 'guardadas', component: GuardadasComponent, title: 'Guardadas | Huella' },
+  { path: 'mis-experiencias', component: MisExperienciasComponent, title: 'Mis experiencias | Huella' },
+  { path: 'mis-colecciones', component: MisColeccionesComponent, title: 'Mis colecciones | Huella' },
+  { path: 'mi-perfil', component: MiPerfilComponent, title: 'Mi perfil | Huella' },
+  { path: 'estadisticas', component: EstadisticasComponent, title: 'Estadísticas | Huella' },
+  { path: 'colecciones/:id', component: DetalleColeccionComponent, title: 'Detalle de colección | Huella' },
+  { path: 'experiencia-en-curso/:id', component: ExperienciaEnCursoComponent, title: 'Experiencia en curso | Huella' },
+  { path: 'explorar', component: ExplorarComponent, title: 'Explorar | Huella' },
   { path: '**', redirectTo: '' }
 ];
 

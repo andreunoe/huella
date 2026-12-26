@@ -1,0 +1,16 @@
+
+<div class="mapa-colectivo-container">
+
+  <div
+    id="mapa-huella-colectiva"
+    class="mapa-colectivo"
+    role="application"
+    aria-label="Mapa de calor de experiencias realizadas por la comunidad"
+  ></div>
+
+  <div class="mapa-colectivo-mensaje" aria-live="polite">
+    <span *ngIf="cargando" class="indicador-carga"></span>
+    {{ mensaje }}
+  </div>
+
+</div>

@@ -4,10 +4,10 @@
   max-height: none !important;
 }
 
-/* Comprobación temporal de los estilos de Leaflet */
+/* Ajustes de posicionamiento de Leaflet
 .leaflet-tile-container {
   position: absolute !important;
-}
+}*/
 
 .leaflet-tile {
   position: absolute !important;
@@ -17,3 +17,28 @@
 .leaflet-pane {
   position: absolute !important;
 }*/
+
+/* Mantener los elementos del recorrido por encima de las teselas */
+.leaflet-pane {
+  z-index: auto !important;
+}
+
+.leaflet-tile-pane {
+  z-index: 200 !important;
+}
+
+.leaflet-overlay-pane {
+  z-index: 400 !important;
+}
+
+.leaflet-marker-pane {
+  z-index: 600 !important;
+}
+
+.leaflet-tooltip-pane {
+  z-index: 650 !important;
+}
+
+.leaflet-popup-pane {
+  z-index: 700 !important;
+}
